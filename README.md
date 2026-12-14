@@ -32,15 +32,27 @@ Financial activities often involve analysing large amounts of information, track
 
 ## 4. Current Project Status
 
-The three ideas are currently under consideration. The final project idea will be selected after Session 2.
+Idea 3 was chosen and became **CashSight**: a four-week cash forecast for GST-registered micro-retailers (see `Cashsight.md`). A working command-line prototype runs on a made-up sample shop.
 
-## 5. Potential Technology Stack
+## 5. Technology Stack
 
-- Python
+- TypeScript on Node.js (24 or newer; runs the `.ts` files directly, no build step)
+- Claude API (Claude Haiku 5.5) for plain-language prompts only; all figures come from code (`docs/adr/0001-…`)
 - Git and GitHub
-- Large Language Models (LLMs)
-- AI Agent frameworks
 
-## 6. Project Objective
+## 6. Running the Prototype
+
+```
+npm install
+npm run sample                      # builds the made-up shop in shops/sample
+npm run cashsight -- forecast shops/sample --cash 45000 --buffer 5000 --today 2027-01-04
+npm test
+```
+
+Try a Scenario by adding `--buy 30000@2027-01-12:cash` or `--delay "Shah Traders":10`. Add `--no-ai` to skip Claude; without Claude credentials (`ant auth login`, or set `ANTHROPIC_API_KEY`) the prompts use a fixed wording automatically.
+
+A shop is a folder of six CSV files: `sales.csv`, `customer_repayments.csv`, `purchases.csv`, `supplier_payments.csv`, `suppliers.csv` and `fixed_expenses.csv`. The words used are defined in `GLOSSARY.md`.
+
+## 7. Project Objective
 
 Develop a practical AI agent that addresses a real-world problem in the finance domain.

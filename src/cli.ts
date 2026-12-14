@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { isIsoDate, shortDate } from "./dates.ts";
 import { makeForecast, type Forecast, type Scenario } from "./forecast.ts";
+import { forecastVsActual, readHistory, saveForecast } from "./history.ts";
 import { rupees } from "./money.ts";
 import { claudePrompts, templatePrompts } from "./prompts.ts";
 import { loadShop } from "./records.ts";
@@ -52,6 +52,15 @@ async function main(argv: string[]): Promise<void> {
 
   console.log(`CashSight Forecast for ${shopDir}, made ${shortDate(forecast.madeOn)} ${forecast.madeOn.slice(0, 4)}`);
   console.log(`Opening Cash Position ${rupees(forecast.openingCashPosition)} · Safety Buffer ${rupees(forecast.safetyBuffer)}\n`);
+
+  const historyPath = join(shopDir, "forecasts.jsonl");
+  const check = forecastVsActual(readHistory(historyPath), input.today, input.openingCashPosition);
+  if (check) {
+    const { low, likely, high } = check.expected;
+    const verdict = check.verdict === "within" ? "within the Range" : `${rupees(check.by)} ${check.verdict} the Range`;
+    console.log(`Forecast vs Actual: the Forecast made on ${shortDate(check.madeOn)} expected ${rupees(low)} – ${rupees(high)} today (likely ${rupees(likely)}). You have ${rupees(check.actual)}: ${verdict}.\n`);
+  }
+
   printWeeks(forecast);
 
   console.log("\nPrompts");
@@ -68,7 +77,7 @@ async function main(argv: string[]): Promise<void> {
   console.log("\nNotes");
   for (const note of forecast.notes) console.log(`  • ${note}`);
 
-  appendFileSync(join(shopDir, "forecasts.jsonl"), JSON.stringify(forecast) + "\n");
+  saveForecast(historyPath, forecast);
 }
 
 async function prompts(forecast: Forecast, noAi: boolean): Promise<string[]> {

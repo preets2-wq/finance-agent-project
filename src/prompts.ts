@@ -17,6 +17,7 @@ export function promptFacts(forecast: Forecast) {
     lowestLowCashPosition: rupees(w.lowest.low),
     biggestPayments: w.outflows.slice(0, 2).map((o) => ({
       to: o.label, amount: rupees(o.amount), on: shortDate(o.date), overdue: o.overdue ?? false,
+      expectedNotYetBought: o.expected ?? false,
     })),
   });
   return {
@@ -38,13 +39,13 @@ export function templatePrompts(forecast: Forecast): string[] {
     const pay = w.biggestPayments[0];
     const reason = w.leftOverFromEarlierWeek
       ? " — cash is still short from the week before."
-      : pay ? ` — ${pay.amount} ${pay.overdue ? "overdue" : "due"} to ${pay.to}${pay.overdue ? "" : ` on ${pay.on}`}.` : ".";
+      : pay ? ` — ${pay.amount} ${pay.overdue ? "overdue" : pay.expectedNotYetBought ? "expected due" : "due"} to ${pay.to}${pay.overdue ? "" : ` on ${pay.on}`}.` : ".";
     return `Week ${w.week} (${w.dates}): ${level}${reason}`;
   });
 }
 
 const SYSTEM = `You write short cash warnings for the owner of a small Indian kirana store.
-You get JSON facts about the next four weeks. Write one line per week listed in "shortfallWeeks", in simple English a shopkeeper understands, saying how short they may be and the main payment causing it (or, when "leftOverFromEarlierWeek" is true, that the shortage carries over from the week before). "likely" means expected in a typical week; "possible" means only in a slow week. If "shortfallWeeks" is empty, write one line saying no shortfall is expected and naming the tightest week.
+You get JSON facts about the next four weeks. Write one line per week listed in "shortfallWeeks", in simple English a shopkeeper understands, saying how short they may be and the main payment causing it (or, when "leftOverFromEarlierWeek" is true, that the shortage carries over from the week before). "likely" means expected in a typical week; "possible" means only in a slow week. A payment with "expectedNotYetBought" true is for stock the owner usually buys but has not bought yet; say so. If "shortfallWeeks" is empty, write one line saying no shortfall is expected and naming the tightest week.
 Copy every amount and date exactly as written in the facts. Do not calculate, round or invent any number.
 You may suggest timing changes, like spreading a stock order or asking a supplier for more days. Never suggest loans, credit lines or borrowing.
 Output only the lines, one per line, with no bullets, headings or extra text.`;

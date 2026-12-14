@@ -12,7 +12,10 @@ const RANGE_PERCENTILES = { low: 0.2, likely: 0.5, high: 0.8 };
 export type Range = { low: number; likely: number; high: number };
 
 /** A known amount leaving the shop on a set day: a Supplier Due, a Fixed Expense or a Scenario purchase. */
-export type Outflow = { date: string; amount: number; label: string; overdue?: boolean };
+export type Outflow = { date: string; amount: number; label: string; overdue?: boolean; expected?: boolean };
+
+/** The Range of the Cash Position at the end of one forecast day; kept for Forecast vs Actual. */
+export type ForecastDay = Range & { date: string };
 
 export type ForecastWeek = {
   week: number;
@@ -36,6 +39,7 @@ export type Forecast = {
   openingCashPosition: number;
   safetyBuffer: number;
   weeks: ForecastWeek[];
+  days: ForecastDay[];
   notes: string[];
 };
 
@@ -102,7 +106,10 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
   const unknownSuppliers = new Set(purchases.filter((p) => p.mode === "credit" && !shop.creditDays.has(p.supplier) && p.supplier !== "your extra stock order").map((p) => p.supplier));
   if (unknownSuppliers.size) notes.push(`Not in suppliers.csv, so ${DEFAULT_CREDIT_DAYS} Credit Days assumed: ${[...unknownSuppliers].join(", ")}.`);
 
-  let dues = supplierDues(purchases, shop.supplierPayments, shop.creditDays, today);
+  let dues = [
+    ...supplierDues(purchases, shop.supplierPayments, shop.creditDays, today),
+    ...expectedPurchaseDues(shop, windowStart, today, horizonEnd),
+  ];
   if (scenario?.kind === "delay") {
     if (!dues.some((d) => d.supplier === scenario.supplier)) throw new Error(`No unpaid Supplier Dues for "${scenario.supplier}".`);
     dues = dues.map((d) => (d.supplier === scenario.supplier ? { ...d, date: addDays(d.date < today ? today : d.date, scenario.days) } : d));
@@ -111,7 +118,7 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
   const outflows: Outflow[] = [
     ...dues.map((d) => (d.date < today
       ? { date: today, amount: d.amount, label: `${d.supplier} (overdue since ${d.date})`, overdue: true }
-      : { date: d.date, amount: d.amount, label: d.supplier })),
+      : { date: d.date, amount: d.amount, label: d.supplier, expected: d.expected })),
     ...fixedExpenseDates(shop, today, horizonEnd),
     // shortcut: only a Scenario can add a future cash purchase; real records stop before today.
     ...purchases.filter((p) => p.mode === "cash" && p.date >= today && p.date <= horizonEnd)
@@ -121,6 +128,7 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
   // --- Walk forward day by day ---
   const position: Range = { low: openingCashPosition, likely: openingCashPosition, high: openingCashPosition };
   const weeks: ForecastWeek[] = [];
+  const days: ForecastDay[] = [];
   for (let w = 0; w < FORECAST_WEEKS; w++) {
     const start = addDays(today, w * 7);
     const end = addDays(start, 6);
@@ -133,6 +141,7 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
         position[k] += takingsRange[weekdayOf(date)][k] + repaymentsPerDay - out;
         lowest[k] = Math.min(lowest[k], position[k]);
       }
+      days.push({ date, ...roundRange(position) });
     }
     const closing = roundRange(position);
     const lowestRounded = roundRange(lowest);
@@ -151,12 +160,42 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
   }
 
   notes.push("Festivals and seasons are not taken into account.");
-  // shortcut: stock bought on credit during the next four weeks is unknown until it is recorded, so its dues are missing.
-  notes.push("Only Supplier Dues already in your records are counted; new credit purchases are not.");
-  return { madeOn: today, openingCashPosition, safetyBuffer, weeks, notes };
+  notes.push(`Expected Purchases on credit are estimated from your last ${historyWeeks} weeks of buying.`);
+  return { madeOn: today, openingCashPosition, safetyBuffer, weeks, days, notes };
 }
 
-type SupplierDue = { supplier: string; date: string; amount: number };
+type SupplierDue = { supplier: string; date: string; amount: number; expected?: boolean };
+
+/**
+ * Dues from Expected Purchases: each supplier is bought from again at their typical (median) amount,
+ * weekly on their usual weekday if they appear in at least half the history weeks, otherwise monthly
+ * on their usual day of the month. Only dues landing inside the Forecast count.
+ */
+export function expectedPurchaseDues(shop: Shop, windowStart: string, today: string, horizonEnd: string): SupplierDue[] {
+  const historyWeeks = daysBetween(windowStart, today) / 7;
+  const recent = shop.purchases.filter((p) => p.mode === "credit" && p.date >= windowStart && p.date < today);
+  const dues: SupplierDue[] = [];
+  for (const supplier of new Set(recent.map((p) => p.supplier))) {
+    const buys = recent.filter((p) => p.supplier === supplier);
+    const weeksBought = new Set(buys.map((p) => Math.floor(daysBetween(windowStart, p.date) / 7))).size;
+    const weekly = weeksBought >= historyWeeks / 2;
+    const usualDay = mostCommon(buys.map((p) => (weekly ? weekdayOf(p.date) : dayOfMonth(p.date))));
+    const amount = Math.round(percentile(buys.map((p) => p.amount), 0.5));
+    const credit = shop.creditDays.get(supplier) ?? DEFAULT_CREDIT_DAYS;
+    for (let date = today; date <= horizonEnd; date = addDays(date, 1)) {
+      const buysToday = weekly ? weekdayOf(date) === usualDay : dayOfMonth(date) === Math.min(usualDay, lastDayOfMonth(date));
+      const due = addDays(date, credit);
+      if (buysToday && due <= horizonEnd) dues.push({ supplier, date: due, amount, expected: true });
+    }
+  }
+  return dues;
+}
+
+function mostCommon(values: number[]): number {
+  const counts = new Map<number, number>();
+  for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+}
 
 /** Unpaid Supplier Dues: each credit purchase falls due after the supplier's Credit Days; payments clear the oldest first. */
 export function supplierDues(

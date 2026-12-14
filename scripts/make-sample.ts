@@ -34,11 +34,11 @@ for (let date = FIRST_DAY; date < SAMPLE_FORECAST_DATE; date = addDays(date, 1))
   if (random() < 0.45) repayments.push(`${date},${around(2000, 0.25)}`);
 
   purchases.push([date, "Local market", String(around(1500, 0.2)), "cash"]);
-  if (weekdayOf(date) === 1) purchases.push([date, "Patel Distributors", String(around(25000, 0.1)), "credit"]);
+  if (weekdayOf(date) === 1) purchases.push([date, "Patel Distributors", String(around(21000, 0.1)), "credit"]);
   if (weekdayOf(date) === 4) purchases.push([date, "Mehta FMCG Agency", String(around(10000, 0.1)), "credit"]);
   if (dayOfMonth(date) === 15) purchases.push([date, "Shah Traders", String(around(20000, 0.1)), "credit"]);
 }
-purchases.push(["2026-12-21", "Shah Traders", "50000", "credit"]); // Uttarayan (14 Jan) kite and sweets stock
+purchases.push(["2026-12-21", "Shah Traders", "45000", "credit"]); // Uttarayan (14 Jan) kite and sweets stock
 purchases.sort((a, b) => a[0].localeCompare(b[0]));
 
 // The shop pays every due on time, so nothing is overdue on the forecast date.

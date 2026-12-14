@@ -118,6 +118,35 @@ test("history: refuses under 4 weeks, warns under 8, flags 3+ closed days", () =
   assert.ok(closed.weeks[3].closing.low < 28000);
 });
 
+test("Expected Purchases: weekly suppliers repeat on their usual weekday; monthly ones on their usual date", () => {
+  // Weekly: bought every Wednesday for 4 weeks (₹900, ₹1,000, ₹1,000, ₹1,100: typical ₹1,000), 7 Credit Days.
+  // Monthly: bought on 10 Feb only (1 of 4 weeks), 7 Credit Days → expected again 10 Mar, due 17 Mar.
+  // Slow: bought on 20 Feb only, 30 Credit Days → expected 20 Mar, due 19 Apr, after Week 4.
+  const weds = ["2027-02-03", "2027-02-10", "2027-02-17", "2027-02-24"];
+  const s = shop(4, () => 1000, {
+    purchases: [
+      ...weds.map((date, i) => ({ date, supplier: "Weekly", amount: [900, 1000, 1000, 1100][i], mode: "credit" as const })),
+      { date: "2027-02-10", supplier: "Monthly", amount: 4000, mode: "credit" },
+      { date: "2027-02-20", supplier: "Slow", amount: 9000, mode: "credit" },
+    ],
+    supplierPayments: weds.map((date, i) => ({ date: addDays(date, 7), supplier: "Weekly", amount: [900, 1000, 1000, 1100][i] })),
+    creditDays: new Map([["Weekly", 7], ["Monthly", 7], ["Slow", 30]]),
+  });
+  const expected = run(s).weeks.flatMap((w) => w.outflows).filter((o) => o.expected);
+  // Weekly: bought 3, 10, 17 and 24 Mar; the first three fall due inside the four weeks.
+  assert.deepEqual(expected.filter((o) => o.label === "Weekly").map((o) => [o.date, o.amount]).sort(),
+    [["2027-03-10", 1000], ["2027-03-17", 1000], ["2027-03-24", 1000]]);
+  assert.deepEqual(expected.filter((o) => o.label === "Monthly").map((o) => o.date), ["2027-03-17"]);
+  assert.equal(expected.filter((o) => o.label === "Slow").length, 0);
+});
+
+test("a Forecast keeps the Range for every day, for Forecast vs Actual later", () => {
+  const f = run(shop());
+  assert.equal(f.days.length, 28);
+  assert.deepEqual(f.days[0], { date: TODAY, low: 1000, likely: 1000, high: 1000 });
+  assert.equal(f.days[27].likely, f.weeks[3].closing.likely);
+});
+
 test("Scenarios: delaying a supplier moves its due; a cash purchase adds an outflow", () => {
   const s = shop(4, () => 1000, {
     purchases: [{ date: "2027-02-10", supplier: "A", amount: 20000, mode: "credit" }],

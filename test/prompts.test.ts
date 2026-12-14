@@ -17,7 +17,7 @@ const week = (n: number, over: Partial<ForecastWeek> = {}): ForecastWeek => ({
   ...over,
 });
 
-const forecast = (weeks: ForecastWeek[]): Forecast => ({ madeOn: "2027-01-04", openingCashPosition: 45000, safetyBuffer: 5000, weeks, notes: [] });
+const forecast = (weeks: ForecastWeek[]): Forecast => ({ madeOn: "2027-01-04", openingCashPosition: 45000, safetyBuffer: 5000, weeks, days: [], notes: [] });
 
 const tight = forecast([
   week(1),

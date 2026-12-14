@@ -1,3 +1,10 @@
+## Before you start, read
+
+- `GLOSSARY.md`: what our words mean
+- `docs/adr/`: what we decided, and why
+
+Going against a decision? Say so. Never do it silently.
+
 ## Agent skills
 
 ### Issue tracker

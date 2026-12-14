@@ -1,6 +1,6 @@
 ## Before you start, read
 
-- `GLOSSARY.md`: what our words mean
+- `GLOSSARY-MAP.md`: our two areas (CashSight and Credit Review) and where each one's glossary is; read the glossary for the area you are working in
 - `docs/adr/`: what we decided, and why
 
 Going against a decision? Say so. Never do it silently.
@@ -17,4 +17,4 @@ The five default triage labels: needs-triage, needs-info, ready-for-agent, ready
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Multi-context: `GLOSSARY-MAP.md` points to CashSight's `GLOSSARY.md` (repo root) and Credit Review's `credit-review/GLOSSARY.md`; system-wide ADRs in `docs/adr/`, Credit Review's own in `credit-review/docs/adr/`. See `docs/agents/domain.md`.

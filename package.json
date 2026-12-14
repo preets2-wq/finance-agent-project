@@ -13,6 +13,7 @@
   "scripts": {
     "cashsight": "node src/cli.ts",
     "sample": "node scripts/make-sample.ts",
+    "credit-review": "node credit-review/src/cli.ts",
     "test": "node --test"
   },
   "dependencies": {

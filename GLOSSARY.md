@@ -36,6 +36,18 @@ _Avoid_: Band, estimate, confidence interval
 Whether the retailer's **Opening Cash Position** today falls within, above or below the **Range** an earlier **Forecast** gave for today.
 _Avoid_: Accuracy check, backtest
 
+**Replay**:
+Making **Forecasts** at past dates, each using only the records known on that date, to judge how well CashSight would have done.
+_Avoid_: Backtest, simulation
+
+**Hit Rate**:
+The share of days in a **Replay** on which the real **Cash Position** fell inside the **Range**.
+_Avoid_: Accuracy, success rate
+
+**False Alarm**:
+A **Shortfall** warning for a **Forecast Week** in which the real **Cash Position** never went below the **Safety Buffer**.
+_Avoid_: False positive
+
 **Scenario**:
 A what-if the retailer tries against a **Forecast**: an extra stock purchase, or paying a **Supplier Due** later; shown beside the unchanged **Forecast**.
 _Avoid_: Simulation, what-if analysis

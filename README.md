@@ -53,6 +53,16 @@ Try a Scenario by adding `--buy 30000@2027-01-12:cash` or `--delay "Shah Traders
 
 A shop is a folder of six CSV files: `sales.csv`, `customer_repayments.csv`, `purchases.csv`, `supplier_payments.csv`, `suppliers.csv` and `fixed_expenses.csv`. The words used are defined in `GLOSSARY.md`.
 
-## 7. Project Objective
+## 7. Credit Review (separate tool)
+
+`credit-review/` helps a lender's credit analyst when a borrower's figures look odd: instead of accepting the owner's story, Claude proposes 3–5 competing Explanations and tests each one separately against the evidence; code then sets a Low/Medium/High Risk Level by a fixed rule and lists Next Checks. It only advises and never approves or declines a loan. It is kept apart from CashSight, which stays out of lending (`docs/adr/0002-…`).
+
+```
+npm run credit-review -- credit-review/examples/textile-borrower
+```
+
+A borrower folder holds `figures.csv` (year, sales, owed_by_customers, in ₹ lakh) and `evidence.csv` (id, source, finding). The report is printed and saved as `review.md`. Words are defined in `credit-review/GLOSSARY.md`; it needs Claude credentials (`ant auth login`).
+
+## 8. Project Objective
 
 Develop a practical AI agent that addresses a real-world problem in the finance domain.

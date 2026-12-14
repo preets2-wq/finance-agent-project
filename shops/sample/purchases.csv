@@ -1,6 +1,6 @@
 date,supplier,amount,mode
 2026-10-12,Local market,1690,cash
-2026-10-12,Patel Distributors,19800,credit
+2026-10-12,Patel Distributors,18850,credit
 2026-10-13,Local market,1520,cash
 2026-10-14,Local market,1340,cash
 2026-10-15,Local market,1540,cash
@@ -10,7 +10,7 @@ date,supplier,amount,mode
 2026-10-17,Local market,1420,cash
 2026-10-18,Local market,1200,cash
 2026-10-19,Local market,1710,cash
-2026-10-19,Patel Distributors,21140,credit
+2026-10-19,Patel Distributors,20140,credit
 2026-10-20,Local market,1730,cash
 2026-10-21,Local market,1500,cash
 2026-10-22,Local market,1470,cash
@@ -19,7 +19,7 @@ date,supplier,amount,mode
 2026-10-24,Local market,1490,cash
 2026-10-25,Local market,1200,cash
 2026-10-26,Local market,1510,cash
-2026-10-26,Patel Distributors,21360,credit
+2026-10-26,Patel Distributors,20340,credit
 2026-10-27,Local market,1590,cash
 2026-10-28,Local market,1430,cash
 2026-10-29,Local market,1670,cash
@@ -28,7 +28,7 @@ date,supplier,amount,mode
 2026-10-31,Local market,1480,cash
 2026-11-01,Local market,1420,cash
 2026-11-02,Local market,1610,cash
-2026-11-02,Patel Distributors,19890,credit
+2026-11-02,Patel Distributors,18940,credit
 2026-11-03,Local market,1750,cash
 2026-11-04,Local market,1370,cash
 2026-11-05,Local market,1290,cash
@@ -37,7 +37,7 @@ date,supplier,amount,mode
 2026-11-07,Local market,1650,cash
 2026-11-08,Local market,1390,cash
 2026-11-09,Local market,1510,cash
-2026-11-09,Patel Distributors,18970,credit
+2026-11-09,Patel Distributors,18070,credit
 2026-11-10,Local market,1450,cash
 2026-11-11,Local market,1580,cash
 2026-11-12,Local market,1300,cash
@@ -47,7 +47,7 @@ date,supplier,amount,mode
 2026-11-15,Local market,1320,cash
 2026-11-15,Shah Traders,20010,credit
 2026-11-16,Local market,1310,cash
-2026-11-16,Patel Distributors,20990,credit
+2026-11-16,Patel Distributors,19990,credit
 2026-11-17,Local market,1760,cash
 2026-11-18,Local market,1470,cash
 2026-11-19,Local market,1570,cash
@@ -56,7 +56,7 @@ date,supplier,amount,mode
 2026-11-21,Local market,1660,cash
 2026-11-22,Local market,1730,cash
 2026-11-23,Local market,1410,cash
-2026-11-23,Patel Distributors,21410,credit
+2026-11-23,Patel Distributors,20390,credit
 2026-11-24,Local market,1740,cash
 2026-11-25,Local market,1760,cash
 2026-11-26,Local market,1770,cash
@@ -65,7 +65,7 @@ date,supplier,amount,mode
 2026-11-28,Local market,1590,cash
 2026-11-29,Local market,1670,cash
 2026-11-30,Local market,1690,cash
-2026-11-30,Patel Distributors,19570,credit
+2026-11-30,Patel Distributors,18640,credit
 2026-12-01,Local market,1560,cash
 2026-12-02,Local market,1520,cash
 2026-12-03,Local market,1280,cash
@@ -74,7 +74,7 @@ date,supplier,amount,mode
 2026-12-05,Local market,1580,cash
 2026-12-06,Local market,1660,cash
 2026-12-07,Local market,1510,cash
-2026-12-07,Patel Distributors,19740,credit
+2026-12-07,Patel Distributors,18800,credit
 2026-12-08,Local market,1310,cash
 2026-12-09,Local market,1760,cash
 2026-12-10,Local market,1410,cash
@@ -83,7 +83,7 @@ date,supplier,amount,mode
 2026-12-12,Local market,1500,cash
 2026-12-13,Local market,1240,cash
 2026-12-14,Local market,1300,cash
-2026-12-14,Patel Distributors,21490,credit
+2026-12-14,Patel Distributors,20470,credit
 2026-12-15,Local market,1410,cash
 2026-12-15,Shah Traders,20270,credit
 2026-12-16,Local market,1370,cash
@@ -93,8 +93,8 @@ date,supplier,amount,mode
 2026-12-19,Local market,1510,cash
 2026-12-20,Local market,1290,cash
 2026-12-21,Local market,1510,cash
-2026-12-21,Patel Distributors,19330,credit
-2026-12-21,Shah Traders,45000,credit
+2026-12-21,Patel Distributors,18410,credit
+2026-12-21,Shah Traders,55000,credit
 2026-12-22,Local market,1400,cash
 2026-12-23,Local market,1560,cash
 2026-12-24,Local market,1370,cash
@@ -103,7 +103,7 @@ date,supplier,amount,mode
 2026-12-26,Local market,1630,cash
 2026-12-27,Local market,1380,cash
 2026-12-28,Local market,1250,cash
-2026-12-28,Patel Distributors,21240,credit
+2026-12-28,Patel Distributors,20230,credit
 2026-12-29,Local market,1730,cash
 2026-12-30,Local market,1470,cash
 2026-12-31,Local market,1660,cash

@@ -1,2 +1,3 @@
 node_modules/
 shops/*/forecasts.jsonl
+credit-review/examples/*/review.md

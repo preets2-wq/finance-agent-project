@@ -1,0 +1,17 @@
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; color: #1c1c1c; background: #f6f6f3; }
+header { background: #fff; border-bottom: 1px solid #ddd; padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
+h1 { margin: 0; font-size: 1.3rem; }
+nav { display: flex; gap: 4px; }
+nav a, nav span { padding: 4px 10px; border-radius: 6px; text-decoration: none; color: #1c1c1c; }
+nav a[aria-current] { background: #1c1c1c; color: #fff; }
+nav span { color: #999; }
+main { max-width: 760px; margin: 20px auto; padding: 0 20px; }
+.muted { color: #666; margin: 0; }
+section { background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+h2 { margin-top: 0; font-size: 1.1rem; }
+label { display: block; margin: 10px 0 2px; font-weight: 600; }
+label small { font-weight: 400; color: #666; }
+input[type=text] { width: 100%; box-sizing: border-box; padding: 6px; }
+button { padding: 6px 14px; margin-right: 8px; cursor: pointer; }
+.error { background: #fde8e8; border: 1px solid #e3a0a0; padding: 10px; border-radius: 6px; }
+.notice { background: #fff6dc; border: 1px solid #e6cf80; padding: 10px; border-radius: 6px; }

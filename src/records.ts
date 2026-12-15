@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { readTable, type Row } from "./csv.ts";
 import { isIsoDate, WEEKDAYS } from "./dates.ts";
@@ -16,6 +17,8 @@ export type Shop = {
   supplierPayments: SupplierPayment[];
   creditDays: Map<string, number>;
   fixedExpenses: FixedExpense[];
+  /** Real end-of-day Cash Position readings from the optional cash_positions.csv; used only by Replay. */
+  cashPositions: Map<string, number>;
 };
 
 export const DEFAULT_CREDIT_DAYS = 30;
@@ -50,6 +53,11 @@ export function loadShop(dir: string): Shop {
         : WEEKDAYS.indexOf(oneOf(r, "day", WEEKDAYS, at));
       return { name: text(r, "name", at), amount: amount(r, at), every, day };
     }),
+    cashPositions: new Map(
+      existsSync(join(dir, "cash_positions.csv"))
+        ? table("cash_positions.csv", ["date", "amount"], (r, at) => [date(r, at), signedAmount(r, at)])
+        : [],
+    ),
   };
 }
 
@@ -65,6 +73,13 @@ function amount(row: Row, at: string): number {
   if (!Number.isFinite(value) || value < 0 || row.get("amount") === "") {
     throw new Error(`${at}: amount "${row.get("amount")}" must be a number of rupees, 0 or more`);
   }
+  return Math.round(value);
+}
+
+/** A Cash Position can be negative (an overdraft), so only this reading allows a minus sign. */
+function signedAmount(row: Row, at: string): number {
+  const value = Number(row.get("amount").replace(/[₹,\s]/g, ""));
+  if (!Number.isFinite(value) || row.get("amount") === "") throw new Error(`${at}: amount "${row.get("amount")}" must be a number of rupees`);
   return Math.round(value);
 }
 

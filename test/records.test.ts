@@ -59,3 +59,9 @@ test("loadShop names the file and row of a bad record", () => {
   assert.throws(() => loadShop(shopFolder({ "suppliers.csv": "supplier\nA\n" })), /missing column\(s\) credit_days/);
   assert.throws(() => loadShop(shopFolder({ "fixed_expenses.csv": "name,amount,every,day\nRent,9000,monthly,32\n" })), /day "32"/);
 });
+
+test("loadShop reads the optional real Cash Positions, negatives allowed", () => {
+  assert.equal(loadShop(shopFolder({})).cashPositions.size, 0);
+  const shop = loadShop(shopFolder({ "cash_positions.csv": "date,amount\n2027-01-01,-2500\n2027-01-02,4000.6\n" }));
+  assert.deepEqual([...shop.cashPositions], [["2027-01-01", -2500], ["2027-01-02", 4001]]);
+});

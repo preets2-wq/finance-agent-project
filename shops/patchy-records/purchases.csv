@@ -1,0 +1,107 @@
+date,supplier,amount,mode
+2026-09-14,Patel Distributors,22810,credit
+2026-09-15,Shah Traders,21210,credit
+2026-09-17,Mehta FMCG Agency,9690,credit
+2026-09-21,Patel Distributors,21050,credit
+2026-09-24,Mehta FMCG Agency,9720,credit
+2026-09-28,Patel Distributors,21650,credit
+2026-10-01,Mehta FMCG Agency,9640,credit
+2026-10-05,Patel Distributors,20410,credit
+2026-10-08,Mehta FMCG Agency,9350,credit
+2026-10-12,Patel Distributors,20850,credit
+2026-10-15,Mehta FMCG Agency,10160,credit
+2026-10-15,Shah Traders,19980,credit
+2026-10-19,Patel Distributors,21700,credit
+2026-10-22,Mehta FMCG Agency,9990,credit
+2026-10-26,Patel Distributors,19850,credit
+2026-10-26,Local market,1550,cash
+2026-10-27,Local market,1470,cash
+2026-10-28,Local market,1650,cash
+2026-10-29,Mehta FMCG Agency,9990,credit
+2026-10-29,Local market,1630,cash
+2026-10-30,Local market,1580,cash
+2026-10-31,Local market,1760,cash
+2026-11-01,Local market,1300,cash
+2026-11-02,Patel Distributors,22580,credit
+2026-11-02,Local market,1760,cash
+2026-11-03,Local market,1250,cash
+2026-11-04,Local market,1630,cash
+2026-11-05,Mehta FMCG Agency,10180,credit
+2026-11-05,Local market,1550,cash
+2026-11-06,Local market,1290,cash
+2026-11-07,Local market,1530,cash
+2026-11-08,Local market,1410,cash
+2026-11-09,Patel Distributors,22090,credit
+2026-11-09,Local market,1240,cash
+2026-11-10,Local market,1250,cash
+2026-11-11,Local market,1200,cash
+2026-11-12,Mehta FMCG Agency,10520,credit
+2026-11-12,Local market,1650,cash
+2026-11-13,Local market,1730,cash
+2026-11-14,Local market,1250,cash
+2026-11-15,Shah Traders,18930,credit
+2026-11-15,Local market,1790,cash
+2026-11-16,Patel Distributors,21040,credit
+2026-11-16,Local market,1340,cash
+2026-11-17,Local market,1540,cash
+2026-11-18,Local market,1410,cash
+2026-11-19,Mehta FMCG Agency,9740,credit
+2026-11-19,Local market,1350,cash
+2026-11-20,Local market,1660,cash
+2026-11-21,Local market,1270,cash
+2026-11-22,Local market,1260,cash
+2026-11-23,Patel Distributors,21660,credit
+2026-11-23,Local market,1660,cash
+2026-11-24,Local market,1520,cash
+2026-11-25,Local market,1680,cash
+2026-11-26,Mehta FMCG Agency,10540,credit
+2026-11-26,Local market,1670,cash
+2026-11-27,Local market,1670,cash
+2026-11-28,Local market,1240,cash
+2026-11-29,Local market,1660,cash
+2026-11-30,Patel Distributors,19610,credit
+2026-11-30,Local market,1710,cash
+2026-12-01,Local market,1600,cash
+2026-12-02,Local market,1610,cash
+2026-12-03,Mehta FMCG Agency,10170,credit
+2026-12-03,Local market,1740,cash
+2026-12-04,Local market,1750,cash
+2026-12-05,Local market,1420,cash
+2026-12-06,Local market,1580,cash
+2026-12-07,Patel Distributors,23030,credit
+2026-12-07,Local market,1680,cash
+2026-12-08,Local market,1540,cash
+2026-12-09,Local market,1220,cash
+2026-12-10,Mehta FMCG Agency,9410,credit
+2026-12-10,Local market,1540,cash
+2026-12-11,Local market,1520,cash
+2026-12-12,Local market,1600,cash
+2026-12-13,Local market,1460,cash
+2026-12-14,Patel Distributors,21750,credit
+2026-12-14,Local market,1750,cash
+2026-12-15,Shah Traders,21120,credit
+2026-12-15,Local market,1420,cash
+2026-12-16,Local market,1460,cash
+2026-12-17,Mehta FMCG Agency,10020,credit
+2026-12-17,Local market,1760,cash
+2026-12-18,Local market,1570,cash
+2026-12-19,Local market,1300,cash
+2026-12-20,Local market,1610,cash
+2026-12-21,Patel Distributors,19340,credit
+2026-12-21,Local market,1510,cash
+2026-12-22,Local market,1290,cash
+2026-12-23,Local market,1510,cash
+2026-12-24,Mehta FMCG Agency,9040,credit
+2026-12-24,Local market,1590,cash
+2026-12-25,Local market,1390,cash
+2026-12-26,Local market,1200,cash
+2026-12-27,Local market,1310,cash
+2026-12-28,Patel Distributors,19810,credit
+2026-12-28,Local market,1600,cash
+2026-12-29,Local market,1690,cash
+2026-12-30,Local market,1540,cash
+2026-12-31,Mehta FMCG Agency,10140,credit
+2026-12-31,Local market,1690,cash
+2027-01-01,Local market,1590,cash
+2027-01-02,Local market,1340,cash
+2027-01-03,Local market,1730,cash

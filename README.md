@@ -53,6 +53,20 @@ Try a Scenario by adding `--buy 30000@2027-01-12:cash` or `--delay "Shah Traders
 
 A shop is a folder of six CSV files: `sales.csv`, `customer_repayments.csv`, `purchases.csv`, `supplier_payments.csv`, `suppliers.csv` and `fixed_expenses.csv`. The words used are defined in `GLOSSARY.md`.
 
+### Replay: checking the Forecast against real cash
+
+A shop folder may also hold `cash_positions.csv` (`date,amount`): the real Cash Position at the end of each day. Replay then makes a Forecast every Monday from only the records known that morning and scores it against those readings:
+
+```
+npm run hard-shops                  # builds four made-up shops, each a hard case: festival, late-payer, patchy-records, heavy-udhaar
+npm run replay-all                  # replays every shop in shops/ that has cash_positions.csv
+npm run cashsight -- replay shops/festival --buffer 5000
+```
+
+The pass marks were fixed before any result was seen: Hit Rate at least 70% in Weeks 1–2 and 60% in Weeks 3–4; at least 80% of real dips below the Safety Buffer caught as a Likely or Possible Shortfall; at most 1 in 3 Likely Shortfalls a False Alarm.
+
+First results (Safety Buffer ₹5,000): no shop meets every mark. festival and patchy-records miss only Week 1 Hit Rate (54%, 62%). late-payer fails badly because the Forecast assumes overdue Supplier Dues are paid at once, and this shop pays late. heavy-udhaar fails because the Forecast spreads Customer Repayments evenly over every day, and this shop gets them in rare large lumps.
+
 ## 7. Credit Review (separate tool)
 
 `credit-review/` helps a lender's credit analyst when a borrower's figures look odd: instead of accepting the owner's story, Claude proposes 3–5 competing Explanations and tests each one separately against the evidence; code then sets a Low/Medium/High Risk Level by a fixed rule and lists Next Checks. It only advises and never approves or declines a loan. It is kept apart from CashSight, which stays out of lending (`docs/adr/0002-…`).

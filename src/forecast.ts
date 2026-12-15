@@ -220,7 +220,7 @@ export function supplierDues(
   return dues;
 }
 
-function fixedExpenseDates(shop: Shop, from: string, to: string): Outflow[] {
+export function fixedExpenseDates(shop: Shop, from: string, to: string): Outflow[] {
   const result: Outflow[] = [];
   for (let date = from; date <= to; date = addDays(date, 1)) {
     for (const e of shop.fixedExpenses) {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { isIsoDate, shortDate } from "./dates.ts";
@@ -7,6 +8,7 @@ import { forecastVsActual, readHistory, saveForecast } from "./history.ts";
 import { rupees } from "./money.ts";
 import { claudePrompts, templatePrompts } from "./prompts.ts";
 import { loadShop } from "./records.ts";
+import { pct, replay, verdicts } from "./replay.ts";
 
 const USAGE = `Usage: cashsight forecast <shop-folder> --cash <rupees> [options]
 
@@ -17,7 +19,13 @@ const USAGE = `Usage: cashsight forecast <shop-folder> --cash <rupees> [options]
                          Scenario: an extra stock purchase, e.g. --buy 30000@2027-01-12:credit
   --delay "<supplier>":<days>
                          Scenario: pay a supplier's dues later, e.g. --delay "Shah Traders":10
-  --no-ai                Word the prompts with the fixed pattern instead of Claude`;
+  --no-ai                Word the prompts with the fixed pattern instead of Claude
+
+       cashsight replay [<shop-folder> ...] [--buffer <rupees>]
+
+  Replay: a Forecast every Monday from the records known that morning, scored against the real
+  Cash Positions in cash_positions.csv. With no folder, replays every shop in shops/ that has one.
+  --buffer <rupees>      Safety Buffer (default 5000)`;
 
 async function main(argv: string[]): Promise<void> {
   const { values, positionals } = parseArgs({
@@ -25,7 +33,7 @@ async function main(argv: string[]): Promise<void> {
     allowPositionals: true,
     options: {
       cash: { type: "string" },
-      buffer: { type: "string", default: "0" },
+      buffer: { type: "string" },
       today: { type: "string", default: new Date().toISOString().slice(0, 10) },
       buy: { type: "string" },
       delay: { type: "string" },
@@ -35,7 +43,9 @@ async function main(argv: string[]): Promise<void> {
   });
 
   const [command, shopDir] = positionals;
-  if (values.help || command !== "forecast" || !shopDir) throw new UsageError(USAGE);
+  if (values.help || (command !== "forecast" && command !== "replay")) throw new UsageError(USAGE);
+  if (command === "replay") return replayShops(positionals.slice(1), rupeeArg("--buffer", values.buffer ?? "5000"));
+  if (!shopDir) throw new UsageError(USAGE);
   if (values.cash === undefined) throw new UsageError("--cash is required: today's till cash plus bank balance.");
   if (!isIsoDate(values.today)) throw new UsageError(`--today "${values.today}" must be a date in YYYY-MM-DD form.`);
   if (values.buy && values.delay) throw new UsageError("Try one Scenario at a time: --buy or --delay.");
@@ -43,7 +53,7 @@ async function main(argv: string[]): Promise<void> {
   const input = {
     today: values.today,
     openingCashPosition: rupeeArg("--cash", values.cash),
-    safetyBuffer: rupeeArg("--buffer", values.buffer),
+    safetyBuffer: rupeeArg("--buffer", values.buffer ?? "0"),
   };
   const scenario = values.buy ? parseBuy(values.buy) : values.delay ? parseDelay(values.delay) : undefined;
 
@@ -78,6 +88,26 @@ async function main(argv: string[]): Promise<void> {
   for (const note of forecast.notes) console.log(`  • ${note}`);
 
   saveForecast(historyPath, forecast);
+}
+
+function replayShops(dirs: string[], safetyBuffer: number): void {
+  if (dirs.length === 0) {
+    dirs = readdirSync("shops", { withFileTypes: true })
+      .filter((d) => d.isDirectory() && existsSync(join("shops", d.name, "cash_positions.csv")))
+      .map((d) => join("shops", d.name));
+    if (dirs.length === 0) throw new UsageError("No shop in shops/ has a cash_positions.csv to replay against.");
+  }
+  let passed = 0;
+  for (const dir of dirs) {
+    const r = replay(loadShop(dir), safetyBuffer);
+    console.log(`Replay of ${dir}: ${r.forecasts} Forecasts, Safety Buffer ${rupees(safetyBuffer)}`);
+    const rows = verdicts(r).map((v) => [v.label, v.value === null ? "—" : pct(v.value), v.mark, v.pass === null ? "nothing to score" : v.pass ? "pass" : "FAIL"]);
+    table(["", "Measured", "Pass mark", ""], rows, [false, true, false, false]);
+    console.log(`  Forecast Weeks where real cash fell below the Safety Buffer: ${r.realDips}. Caught as Likely ${r.dipsCaughtLikely}, as Possible ${r.dipsCaughtPossible}.`);
+    console.log(`  Warnings: ${r.likelyWarnings} Likely (${r.likelyFalseAlarms} False Alarms), ${r.possibleWarnings} Possible (${r.possibleFalseAlarms} False Alarms).\n`);
+    if (verdicts(r).every((v) => v.pass !== false)) passed++;
+  }
+  console.log(`${passed} of ${dirs.length} shops met every pass mark.`);
 }
 
 async function prompts(forecast: Forecast, noAi: boolean): Promise<string[]> {

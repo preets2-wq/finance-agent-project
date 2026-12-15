@@ -106,10 +106,16 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
   const unknownSuppliers = new Set(purchases.filter((p) => p.mode === "credit" && !shop.creditDays.has(p.supplier) && p.supplier !== "your extra stock order").map((p) => p.supplier));
   if (unknownSuppliers.size) notes.push(`Not in suppliers.csv, so ${DEFAULT_CREDIT_DAYS} Credit Days assumed: ${[...unknownSuppliers].join(", ")}.`);
 
+  const late = new Map<string, number>();
+  for (const supplier of new Set(shop.purchases.map((p) => p.supplier))) {
+    const days = usualLateness(shop.purchases, shop.supplierPayments, shop.creditDays, supplier, today);
+    if (days > 0) late.set(supplier, days);
+  }
   let dues = [
     ...supplierDues(purchases, shop.supplierPayments, shop.creditDays, today),
     ...expectedPurchaseDues(shop, windowStart, today, horizonEnd),
-  ];
+  ].map((d) => ({ ...d, date: addDays(d.date, late.get(d.supplier) ?? 0) }));
+  for (const [supplier, days] of late) notes.push(`${supplier} has usually been paid ${days} days after the due date, so the Forecast assumes the same.`);
   if (scenario?.kind === "delay") {
     if (!dues.some((d) => d.supplier === scenario.supplier)) throw new Error(`No unpaid Supplier Dues for "${scenario.supplier}".`);
     dues = dues.map((d) => (d.supplier === scenario.supplier ? { ...d, date: addDays(d.date < today ? today : d.date, scenario.days) } : d));
@@ -195,6 +201,32 @@ function mostCommon(values: number[]): number {
   const counts = new Map<number, number>();
   for (const v of values) counts.set(v, (counts.get(v) ?? 0) + 1);
   return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+}
+
+/**
+ * How many days after the due date a supplier is usually paid: payments clear the oldest credit purchases first,
+ * and this is the median over purchases already cleared. 0 (assume on time) with fewer than 3 to go on.
+ */
+export function usualLateness(
+  purchases: Purchase[],
+  payments: { date: string; supplier: string; amount: number }[],
+  creditDays: Map<string, number>,
+  supplier: string,
+  today: string,
+): number {
+  const byDate = (a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date);
+  const credit = purchases.filter((p) => p.supplier === supplier && p.mode === "credit" && p.date < today).sort(byDate);
+  const paid = payments.filter((p) => p.supplier === supplier && p.date < today).sort(byDate);
+  const late: number[] = [];
+  let bought = 0;
+  for (const p of credit) {
+    bought += p.amount;
+    let running = 0;
+    const clearedOn = paid.find((pay) => (running += pay.amount) >= bought)?.date;
+    if (!clearedOn) break;
+    late.push(daysBetween(addDays(p.date, creditDays.get(supplier) ?? DEFAULT_CREDIT_DAYS), clearedOn));
+  }
+  return late.length < 3 ? 0 : Math.max(0, Math.round(percentile(late, 0.5)));
 }
 
 /** Unpaid Supplier Dues: each credit purchase falls due after the supplier's Credit Days; payments clear the oldest first. */

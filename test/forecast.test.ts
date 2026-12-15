@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addDays } from "../src/dates.ts";
-import { makeForecast, supplierDues } from "../src/forecast.ts";
+import { makeForecast, supplierDues, usualLateness } from "../src/forecast.ts";
 import type { Shop } from "../src/records.ts";
 
 const TODAY = "2027-03-01";
@@ -161,4 +161,16 @@ test("Scenarios: delaying a supplier moves its due; a cash purchase adds an outf
   assert.equal(bought.weeks[0].closing.likely, 7000 - 3000);
   const onCredit = run(shop(), 0, 0, { kind: "buy", amount: 3000, date: "2027-03-02", mode: "credit" });
   assert.equal(onCredit.weeks[0].closing.likely, 7000); // due 1 Apr, after Week 4
+});
+
+test("a supplier usually paid late is assumed to be paid late again; too little history means on time", () => {
+  // Credit Days 30: purchases on 1 Jan, 1 Feb, 1 Mar fall due 31 Jan, 3 Mar, 31 Mar; each was paid 10 days later.
+  const buy = (date: string) => ({ date, supplier: "A", amount: 1000, mode: "credit" as const });
+  const pay = (date: string) => ({ date, supplier: "A", amount: 1000 });
+  const purchases = [buy("2027-01-01"), buy("2027-02-01"), buy("2027-03-01")];
+  const payments = [pay("2027-02-10"), pay("2027-03-13"), pay("2027-04-10")];
+  assert.equal(usualLateness(purchases, payments, new Map(), "A", "2027-05-01"), 10);
+  assert.equal(usualLateness(purchases.slice(0, 2), payments.slice(0, 2), new Map(), "A", "2027-05-01"), 0);
+  // Payments dated on or after the forecast date are not yet known.
+  assert.equal(usualLateness(purchases, payments, new Map(), "A", "2027-04-10"), 0);
 });

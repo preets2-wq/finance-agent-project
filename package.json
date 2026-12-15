@@ -15,7 +15,6 @@
     "sample": "node scripts/make-sample.ts",
     "hard-shops": "node scripts/make-hard-shops.ts",
     "replay-all": "node src/cli.ts replay",
-    "credit-review": "node credit-review/src/cli.ts",
     "test": "node --test"
   },
   "dependencies": {

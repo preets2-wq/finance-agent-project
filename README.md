@@ -65,18 +65,10 @@ npm run cashsight -- replay shops/festival --buffer 5000
 
 The pass marks were fixed before any result was seen: Hit Rate at least 70% in Weeks 1–2 and 60% in Weeks 3–4; at least 80% of real dips below the Safety Buffer caught as a Likely or Possible Shortfall; at most 1 in 3 Likely Shortfalls a False Alarm.
 
-First results (Safety Buffer ₹5,000): no shop meets every mark. festival and patchy-records miss only Week 1 Hit Rate (54%, 62%). late-payer fails badly because the Forecast assumes overdue Supplier Dues are paid at once, and this shop pays late. heavy-udhaar fails because the Forecast spreads Customer Repayments evenly over every day, and this shop gets them in rare large lumps.
+First results (Safety Buffer ₹5,000): no shop meets every mark. festival and patchy-records miss only the Week 1 Hit Rate (54%, 62%). heavy-udhaar fails because the Forecast spreads Customer Repayments evenly over every day, and this shop gets them in rare large lumps (dips caught 25%).
 
-## 7. Credit Review (separate tool)
+late-payer first failed badly (Week 1 Hit Rate 0%) because the Forecast assumed overdue Supplier Dues are paid at once. The Forecast now assumes a supplier is paid as late as it usually has been (median over at least 3 past payments; otherwise on time). That lifted late-payer to Hit Rates of 16% / 36% / 46% / 61% and 65% of dips caught, still short of the marks: this shop pays 5–14 days late at random, and the Range does not yet allow for payment timing.
 
-`credit-review/` helps a lender's credit analyst when a borrower's figures look odd: instead of accepting the owner's story, Claude proposes 3–5 competing Explanations and tests each one separately against the evidence; code then sets a Low/Medium/High Risk Level by a fixed rule and lists Next Checks. It only advises and never approves or declines a loan. It is kept apart from CashSight, which stays out of lending (`docs/adr/0002-…`).
-
-```
-npm run credit-review -- credit-review/examples/textile-borrower
-```
-
-A borrower folder holds `figures.csv` (year, sales, owed_by_customers, in ₹ lakh) and `evidence.csv` (id, source, finding). The report is printed and saved as `review.md`. Words are defined in `credit-review/GLOSSARY.md`; it needs Claude credentials (`ant auth login`).
-
-## 8. Project Objective
+## 7. Project Objective
 
 Develop a practical AI agent that addresses a real-world problem in the finance domain.

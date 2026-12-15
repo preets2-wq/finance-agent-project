@@ -1,8 +1,8 @@
 import { join } from "node:path";
-import { addDays, isIsoDate } from "./dates.ts";
+import { addDays, isIsoDate, WEEKDAYS } from "./dates.ts";
 import { makeForecast, type Forecast, type ForecastInput, type Scenario } from "./forecast.ts";
 import { forecastVsActual } from "./history.ts";
-import { loadShop, type Shop } from "./records.ts";
+import { FILE_LABELS, loadShop, parseShop, type FileKey, type Shop } from "./records.ts";
 import { replay, verdicts } from "./replay.ts";
 
 /**
@@ -33,6 +33,12 @@ export function handleApi(session: Session, method: string, path: string, body: 
       case "POST /api/shop/sample":
         session.shop = loadShop(SAMPLE_DIR);
         session.shopName = "Sample shop (made-up data)";
+        session.history = [];
+        return ok(describeShop(session));
+      case "POST /api/shop/upload": return ok(upload(session, body));
+      case "POST /api/shop/clear":
+        session.shop = null;
+        session.shopName = null;
         session.history = [];
         return ok(describeShop(session));
       case "POST /api/forecast": return ok(forecast(session, body));
@@ -79,6 +85,72 @@ function describeShop(session: Session) {
     hasRealCashPositions: shop.cashPositions.size > 0,
     forecastsThisSession: session.history.length,
   };
+}
+
+/** Shop records uploaded as CSV text. Only sales, purchases and supplier payments are required. */
+function upload(session: Session, body: unknown) {
+  const b = asObject(body);
+  const given = asObject(b.files, "files");
+  const files: Partial<Record<FileKey, string>> = {};
+  for (const [key, value] of Object.entries(given)) {
+    if (!(key in FILE_LABELS)) throw new ApiError(400, `Unknown file "${key}". Allowed: ${Object.keys(FILE_LABELS).join(", ")}.`);
+    if (typeof value !== "string") throw new ApiError(400, `files.${key} must be the CSV text.`);
+    files[key as FileKey] = checkedText(FILE_LABELS[key as FileKey], value);
+  }
+
+  if (b.fixedExpenses !== undefined) {
+    if (files.fixedExpenses?.trim()) throw new ApiError(400, "Send fixed expenses either as a file or as a list, not both.");
+    files.fixedExpenses = fixedExpensesCsv(b.fixedExpenses);
+  }
+
+  let name = "Uploaded shop";
+  if (b.name !== undefined) {
+    if (typeof b.name !== "string" || b.name.trim() === "") throw new ApiError(400, "name must be a non-empty string.");
+    name = b.name.trim().slice(0, 60);
+  }
+
+  let shop: Shop;
+  try {
+    shop = parseShop(files);
+  } catch (err) {
+    throw new ApiError(400, (err as Error).message);
+  }
+
+  const present = (key: FileKey) => !!files[key]?.trim();
+  const defaults: string[] = [];
+  if (!present("suppliers")) defaults.push("No suppliers file: every supplier is assumed to give 30 Credit Days.");
+  if (!present("customerRepayments")) defaults.push("No customer repayments file: no Customer Repayments are expected.");
+  if (!present("fixedExpenses")) defaults.push("No fixed expenses: rent, wages and loan payments are not in the forecast.");
+  if (!present("cashPositions")) defaults.push("No real cash readings: Replay is unavailable.");
+
+  session.shop = shop;
+  session.shopName = name;
+  session.history = [];
+  return { ...describeShop(session), defaults };
+}
+
+/** Uploads must be CSV text: an Excel file (a zip, starting "PK") or other binary is refused with a clear message. */
+function checkedText(label: string, text: string): string {
+  if (text.startsWith("PK") || text.includes("\0")) {
+    throw new ApiError(400, `The ${label} is not CSV text (it looks like an Excel or other binary file). Save it as CSV and upload again.`);
+  }
+  return text;
+}
+
+/** Fixed expenses typed into a form, turned into the same CSV the file would hold so one set of checks applies. */
+function fixedExpensesCsv(list: unknown): string {
+  if (!Array.isArray(list)) throw new ApiError(400, "fixedExpenses must be a list.");
+  const cell = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = list.map((item, i) => {
+    const e = asObject(item, `fixedExpenses[${i}]`);
+    for (const key of ["name", "amount", "every", "day"]) {
+      if (e[key] === undefined || e[key] === "") throw new ApiError(400, `fixedExpenses[${i}].${key} is missing.`);
+    }
+    // A weekly expense may give its day as 0-6 (Sunday = 0) instead of a name.
+    const day = e.every === "weekly" && typeof e.day === "number" ? WEEKDAYS[e.day] ?? e.day : e.day;
+    return [e.name, e.amount, e.every, day].map(cell).join(",");
+  });
+  return ["name,amount,every,day", ...rows].join("\n");
 }
 
 function forecast(session: Session, body: unknown) {

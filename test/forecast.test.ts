@@ -11,7 +11,7 @@ function shop(weeks = 4, perDay: (day: number) => number = () => 1000, extra: Pa
   const sales = Array.from({ length: weeks * 7 }, (_, i) => ({
     date: addDays(TODAY, i - weeks * 7), amount: perDay(i), mode: "cash" as const,
   }));
-  return { sales, customerRepayments: [], purchases: [], supplierPayments: [], creditDays: new Map(), fixedExpenses: [], ...extra };
+  return { sales, customerRepayments: [], purchases: [], supplierPayments: [], creditDays: new Map(), fixedExpenses: [], cashPositions: new Map(), ...extra };
 }
 
 const run = (s: Shop, opening = 0, buffer = 0, scenario?: Parameters<typeof makeForecast>[1]["scenario"]) =>

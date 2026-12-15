@@ -15,9 +15,14 @@
     "sample": "node scripts/make-sample.ts",
     "hard-shops": "node scripts/make-hard-shops.ts",
     "replay-all": "node src/cli.ts replay",
+    "typecheck": "tsc --noEmit",
     "test": "node --test"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }

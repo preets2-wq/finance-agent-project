@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import { request, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+import { test } from "node:test";
+import { handleApi, newSession, type Session } from "../src/api.ts";
+import { makeForecast, type Forecast } from "../src/forecast.ts";
+import { loadShop } from "../src/records.ts";
+import { replay } from "../src/replay.ts";
+import { createAppServer } from "../src/server.ts";
+
+const shopDir = () => join(import.meta.dirname, "..", "shops", "sample");
+const SAMPLE = { cash: 45000, buffer: 5000, today: "2027-01-04" };
+
+function api(session: Session, method: string, path: string, body: unknown = {}) {
+  const r = handleApi(session, method, path, body);
+  return { status: r.status, body: r.body as any };
+}
+function withSample(): Session {
+  const session = newSession();
+  assert.equal(api(session, "POST", "/api/shop/sample").status, 200);
+  return session;
+}
+
+test("before a shop is loaded: health is fine, the shop is empty, forecasting is refused", () => {
+  const session = newSession();
+  assert.deepEqual(api(session, "GET", "/api/health").body, { ok: true });
+  assert.deepEqual(api(session, "GET", "/api/shop").body, { loaded: false });
+  const r = api(session, "POST", "/api/forecast", SAMPLE);
+  assert.equal(r.status, 409);
+  assert.match(r.body.error, /No shop is loaded/);
+});
+
+test("loading the sample shop describes it; the forecast equals the forecasting code's own answer", () => {
+  const session = withSample();
+  const shop = api(session, "GET", "/api/shop").body;
+  assert.equal(shop.loaded, true);
+  assert.equal(shop.sales.to, "2027-01-03");
+  assert.equal(shop.hasRealCashPositions, false);
+
+  const r = api(session, "POST", "/api/forecast", SAMPLE);
+  assert.equal(r.status, 200);
+  const direct = makeForecast(loadShop(shopDir()), { today: SAMPLE.today, openingCashPosition: SAMPLE.cash, safetyBuffer: SAMPLE.buffer });
+  assert.deepEqual(r.body.forecast, direct);
+  assert.deepEqual((r.body.forecast as Forecast).weeks.map((w) => w.shortfall), [null, null, "likely", "possible"]);
+  assert.equal(r.body.forecastVsActual, null);
+});
+
+test("without a date, the forecast starts the day after the last recorded sale", () => {
+  const r = api(withSample(), "POST", "/api/forecast", { cash: 45000, buffer: 5000 });
+  assert.equal(r.body.forecast.madeOn, "2027-01-04");
+});
+
+test("Forecast vs Actual: a later forecast in the same session checks the earlier Range", () => {
+  const session = withSample();
+  api(session, "POST", "/api/forecast", SAMPLE);
+  const day2 = (api(session, "POST", "/api/forecast", { ...SAMPLE, today: "2027-01-05" }).body);
+  assert.equal(day2.forecastVsActual.madeOn, "2027-01-04");
+  assert.equal(day2.forecastVsActual.actual, 45000);
+  assert.ok(["within", "above", "below"].includes(day2.forecastVsActual.verdict));
+  assert.equal(api(session, "GET", "/api/shop").body.forecastsThisSession, 2);
+});
+
+test("a Scenario returns the unchanged base forecast beside the changed one, and is not saved", () => {
+  const session = withSample();
+  const buy = { kind: "buy", amount: 30000, date: "2027-01-12", mode: "cash" }; // a credit purchase would fall due after the four weeks
+  const r = api(session, "POST", "/api/scenario", { ...SAMPLE, scenario: buy });
+  assert.equal(r.status, 200);
+  const base = makeForecast(loadShop(shopDir()), { today: SAMPLE.today, openingCashPosition: SAMPLE.cash, safetyBuffer: SAMPLE.buffer });
+  assert.deepEqual(r.body.base, base);
+  assert.notDeepEqual(r.body.after.weeks.map((w: any) => w.closing.likely), base.weeks.map((w) => w.closing.likely));
+  assert.equal(api(session, "GET", "/api/shop").body.forecastsThisSession, 0);
+
+  const delay = api(session, "POST", "/api/scenario", { ...SAMPLE, scenario: { kind: "delay", supplier: "Shah Traders", days: 10 } });
+  assert.equal(delay.status, 200);
+  const unknown = api(session, "POST", "/api/scenario", { ...SAMPLE, scenario: { kind: "delay", supplier: "Nobody Ltd", days: 10 } });
+  assert.equal(unknown.status, 422);
+  assert.match(unknown.body.error, /No unpaid Supplier Dues/);
+});
+
+test("bad input is refused with a plain message, never guessed at", () => {
+  const session = withSample();
+  const refused = (body: unknown, message: RegExp, path = "/api/forecast") => {
+    const r = api(session, "POST", path, body);
+    assert.equal(r.status, 400, JSON.stringify(body));
+    assert.match(r.body.error, message);
+  };
+  refused({ buffer: 5000 }, /cash must be a number/);
+  refused({ cash: "45000" }, /cash must be a number/);
+  refused({ cash: 45000, buffer: -1 }, /buffer must be at least 0/);
+  refused({ cash: 45000, today: "4 Jan 2027" }, /YYYY-MM-DD/);
+  refused([], /JSON object/);
+  refused({ ...SAMPLE, scenario: { kind: "buy", amount: 0, date: "2027-01-12", mode: "cash" } }, /amount must be at least 1/, "/api/scenario");
+  refused({ ...SAMPLE, scenario: { kind: "buy", amount: 5, date: "2027-01-12", mode: "gift" } }, /cash" or "credit/, "/api/scenario");
+  refused({ ...SAMPLE, scenario: { kind: "swap" } }, /buy" or "delay/, "/api/scenario");
+  assert.equal(api(session, "POST", "/api/forecast", { cash: 45000, today: "2026-06-01" }).status, 422); // before any records: domain message
+});
+
+test("Replay needs real Cash Position readings; with them it equals the Replay code's own result", () => {
+  const session = withSample();
+  const none = api(session, "POST", "/api/replay", {});
+  assert.equal(none.status, 422);
+  assert.match(none.body.error, /no real Cash Position readings/);
+
+  session.shop = loadShop("shops/patchy-records"); // made-up shop with readings
+  const r = api(session, "POST", "/api/replay", {});
+  assert.equal(r.status, 200);
+  assert.equal(r.body.safetyBuffer, 5000);
+  assert.deepEqual(r.body.result, replay(session.shop, 5000));
+  assert.equal(r.body.verdicts.length, 6);
+});
+
+test("unknown routes are 404", () => {
+  assert.equal(api(newSession(), "GET", "/api/nothing").status, 404);
+  assert.equal(api(newSession(), "DELETE", "/api/shop").status, 404);
+});
+
+/** The real HTTP layer on a free port. */
+async function withServer(run: (base: string, port: number) => Promise<void>) {
+  const server: Server = createAppServer();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const port = (server.address() as AddressInfo).port;
+  try {
+    await run(`http://127.0.0.1:${port}`, port);
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test("HTTP: JSON works end to end; other content types, bad JSON, huge bodies and foreign hosts are refused", async () => {
+  await withServer(async (base, port) => {
+    const get = await fetch(`${base}/api/health`);
+    assert.equal(get.status, 200);
+    assert.match(get.headers.get("content-type") ?? "", /application\/json/);
+    assert.deepEqual(await get.json(), { ok: true });
+
+    const post = (body: string, type = "application/json") => fetch(`${base}/api/shop/sample`, { method: "POST", headers: { "content-type": type }, body });
+    assert.equal((await post("{}")).status, 200);
+    assert.equal((await post("", "application/json")).status, 200); // an empty body counts as {}
+    assert.equal((await post("{}", "text/plain")).status, 415);
+    assert.equal((await post("{not json")).status, 400);
+    assert.equal((await post(" ".repeat(5_000_001))).status, 413);
+
+    const forecast = await fetch(`${base}/api/forecast`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(SAMPLE) });
+    assert.equal(forecast.status, 200);
+    assert.equal(((await forecast.json()) as any).forecast.weeks.length, 4);
+
+    const status = await new Promise<number>((resolve, reject) => {
+      const req = request({ host: "127.0.0.1", port, path: "/api/health", headers: { host: "evil.example.com" } }, (res) => {
+        res.resume();
+        resolve(res.statusCode ?? 0);
+      });
+      req.on("error", reject);
+      req.end();
+    });
+    assert.equal(status, 403);
+  });
+});

@@ -69,6 +69,8 @@ First results (Safety Buffer ₹5,000): no shop meets every mark. festival and p
 
 late-payer first failed badly (Week 1 Hit Rate 0%) because the Forecast assumed overdue Supplier Dues are paid at once. The Forecast now assumes a supplier is paid as late as it usually has been (median over at least 3 past payments; otherwise on time). That lifted late-payer to Hit Rates of 16% / 36% / 46% / 61% and 65% of dips caught, still short of the marks: this shop pays 5–14 days late at random, and the Range does not yet allow for payment timing.
 
+Second results, after the Forecast stopped spreading Customer Repayments evenly: the Range now comes from the weekly repayment totals of the history, so a shop that is paid in rare lumps gets a wider Range. patchy-records now meets every mark. festival misses only Week 1 (69%, mark 70%). heavy-udhaar meets every mark except False Alarms (69% of Likely Shortfalls, mark 1 in 3) and now catches 88% of dips (was 25%). late-payer improved to 23% / 55% / 65% / 78% and 74% of dips caught but still fails Weeks 1-2, dips caught and no longer fails False Alarms (33%). Still no shop meets every mark, and these are made-up shops that this change was tested on, so it proves nothing about real retailers.
+
 ## 7. Project Objective
 
 Develop a practical AI agent that addresses a real-world problem in the finance domain.

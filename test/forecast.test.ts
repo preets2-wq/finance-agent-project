@@ -79,13 +79,22 @@ test("an overdue Supplier Due lands on the forecast date, marked overdue", () =>
   assert.ok(f.notes.some((n) => n.includes("30 Credit Days assumed: B")));
 });
 
-test("Udhaar brings no cash; Customer Repayments and cash stock purchases are daily averages", () => {
+test("Udhaar brings no cash; steady Customer Repayments and cash stock purchases flow as daily averages", () => {
   const s = shop(4, () => 1000, {
     sales: [...shop().sales, ...shop().sales.map((x) => ({ ...x, mode: "udhaar" as const }))],
-    customerRepayments: [{ date: "2027-02-20", amount: 2800 }], // ₹100 a day over 28 days
+    customerRepayments: [1, 8, 15, 22].map((d) => ({ date: `2027-02-${String(d + 14).padStart(2, "0")}`, amount: 700 })), // ₹700 every week: ₹100 a day
     purchases: [{ date: "2027-02-21", supplier: "Market", amount: 5600, mode: "cash" }], // ₹200 a day
   });
   assert.equal(run(s).weeks[0].closing.likely, 7 * (1000 + 100 - 200));
+});
+
+test("lumpy Customer Repayments widen the Range instead of being spread evenly", () => {
+  const s = shop(4, () => 1000, {
+    customerRepayments: [{ date: "2027-02-20", amount: 2800 }], // one lump in one of four weeks
+  });
+  const week = run(s).weeks[0];
+  assert.equal(week.closing.low, week.closing.likely); // a typical or slow week brings nothing
+  assert.equal(week.closing.high - week.closing.likely, 1120); // a good week brings a share of the lump (80th percentile of the weekly totals)
 });
 
 test("Fixed Expenses: weekly on a weekday, monthly on a day that may not exist", () => {

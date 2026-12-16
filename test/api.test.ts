@@ -175,3 +175,47 @@ test("the server serves the dashboard shell and only its own files", async () =>
     server.close();
   }
 });
+
+// --- Explanations: Claude words the facts; the template is the fallback ---
+
+import { handleApiAsync } from "../src/api.ts";
+import type Anthropic from "@anthropic-ai/sdk";
+
+const fakeClaude = (text: string, fail = false) =>
+  ({ messages: { create: async () => { if (fail) throw new Error("not signed in"); return { stop_reason: "end_turn", content: [{ type: "text", text }] }; } } }) as unknown as Anthropic;
+const explain = async (session: Session, body: object, client?: Anthropic) => {
+  const r = await handleApiAsync(session, "POST", "/api/explain", body, client);
+  return { status: r.status, body: r.body as any };
+};
+
+test("explain without ai: true uses the standard wording and never calls Claude", async () => {
+  const r = await explain(withSample(), SAMPLE, fakeClaude("should not be used", true));
+  assert.equal(r.status, 200);
+  assert.equal(r.body.source, "template");
+  assert.equal(r.body.note, undefined);
+  assert.match(r.body.prompts.join(" "), /Week 3/);
+});
+
+test("explain with ai: true shows Claude's wording when every number is in the forecast", async () => {
+  const session = withSample();
+  const facts = await explain(session, SAMPLE); // template lines hold real figures to reuse
+  const line = facts.body.prompts[0] as string;
+  const r = await explain(session, { ...SAMPLE, ai: true }, fakeClaude(line));
+  assert.equal(r.body.source, "claude");
+  assert.deepEqual(r.body.prompts, [line]);
+});
+
+test("explain falls back to the standard wording, with a note, when Claude fails or invents a number", async () => {
+  const session = withSample();
+  const down = await explain(session, { ...SAMPLE, ai: true }, fakeClaude("", true));
+  assert.equal(down.body.source, "template");
+  assert.match(down.body.note, /not signed in/);
+  const invented = await explain(session, { ...SAMPLE, ai: true }, fakeClaude("Week 3: about ₹99,999 short."));
+  assert.equal(invented.body.source, "template");
+  assert.match(invented.body.note, /numbers not in the forecast/);
+});
+
+test("explain needs a loaded shop and valid input, like the other routes", async () => {
+  assert.equal((await explain(newSession(), SAMPLE)).status, 409);
+  assert.equal((await explain(withSample(), { cash: "lots" })).status, 400);
+});

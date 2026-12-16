@@ -3,7 +3,9 @@ import { addDays, isIsoDate, WEEKDAYS } from "./dates.ts";
 import { makeForecast, type Forecast, type ForecastInput, type Scenario } from "./forecast.ts";
 import { forecastVsActual } from "./history.ts";
 import { FILE_LABELS, loadShop, parseShop, type FileKey, type Shop } from "./records.ts";
+import { claudePrompts, templatePrompts } from "./prompts.ts";
 import { replay, verdicts } from "./replay.ts";
+import type Anthropic from "@anthropic-ai/sdk";
 
 /**
  * The web API as plain functions: every number comes from the forecasting code (ADR 0001); nothing here
@@ -50,6 +52,36 @@ export function handleApi(session: Session, method: string, path: string, body: 
     if (err instanceof ApiError) return { status: err.status, body: { error: err.message } };
     console.error(err);
     return { status: 500, body: { error: "Something went wrong on the server." } };
+  }
+}
+
+/**
+ * Like handleApi, plus the one route that may call Claude. Claude only words facts the forecasting code already
+ * produced (ADR 0001), and only when the request says ai: true; otherwise nothing leaves this computer.
+ */
+export async function handleApiAsync(session: Session, method: string, path: string, body: unknown, client?: Anthropic): Promise<ApiResult> {
+  if (`${method} ${path}` !== "POST /api/explain") return handleApi(session, method, path, body);
+  try {
+    return ok(await explain(session, body, client));
+  } catch (err) {
+    if (err instanceof ApiError) return { status: err.status, body: { error: err.message } };
+    console.error(err);
+    return { status: 500, body: { error: "Something went wrong on the server." } };
+  }
+}
+
+async function explain(session: Session, body: unknown, client?: Anthropic) {
+  const shop = loadedShop(session);
+  const input = parseInput(shop, body);
+  const made = domain(() => makeForecast(shop, input));
+  if (asObject(body).ai !== true) return { source: "template", prompts: templatePrompts(made) };
+  try {
+    return { source: "claude", prompts: await claudePrompts(made, client) };
+  } catch (err) {
+    // Not signed in, offline, refused, or a number that is not in the forecast: fall back to the standard wording.
+    const message = (err as Error).message;
+    const reason = /authentication|apiKey|authToken/i.test(message) ? "not signed in to Claude; run ant auth login in a terminal" : message.slice(0, 200);
+    return { source: "template", prompts: templatePrompts(made), note: `Claude was not used (${reason}). Showing the standard wording.` };
   }
 }
 

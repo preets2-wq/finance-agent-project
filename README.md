@@ -73,6 +73,17 @@ Second results, after the Forecast stopped spreading Customer Repayments evenly:
 
 Third results, after the Range also allowed for payment timing (a supplier paid promptly, as usual, or slowly, taken from the 20th, 50th and 80th percentile of how late they have been): late-payer improved to 65% / 89% / 90% / 94% and 96% of dips caught, with 33% False Alarms, so it now misses only the Week 1 Hit Rate (65%, mark 70%). The other shops did not change. Still only patchy-records meets every mark; festival misses Week 1 (69%) and heavy-udhaar fails False Alarms (69%). Same caveat: made-up shops, tested on the shops that exposed the problem.
 
+### MCP server: let Claude Code look at a shop
+
+`.mcp.json` plugs `src/mcp.ts` into Claude Code as the `cashsight` server (approve it when Claude Code asks, then start a new session). It has no library: MCP over stdio is one JSON message per line.
+
+| Tool | Power |
+|---|---|
+| `list_shops`, `forecast`, `what_if` | read only; every number comes from the forecasting code |
+| `request_supplier_delay` | can only add a line to `mcp-requests.csv` (git-ignored), marked "waiting for a person"; delay 1 to 30 days; the supplier must exist; never changes a record or payment |
+
+Gate 1 refuses unknown shops, non-number amounts and delays above 30 days. Gate 2 refuses an impossible forecast number. `.claude/settings.json` allows the three read-only tools and asks before `request_supplier_delay`. Made-up shops only.
+
 ### Web API and CSV upload (in progress)
 
 `npm run server` starts a local server on 127.0.0.1 (port 4000, or `PORT`). One shop at a time, kept in memory only and never written to disk.

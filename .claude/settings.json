@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__cashsight__list_shops",
+      "mcp__cashsight__forecast",
+      "mcp__cashsight__what_if"
+    ],
+    "ask": [
+      "mcp__cashsight__request_supplier_delay"
+    ]
+  }
+}

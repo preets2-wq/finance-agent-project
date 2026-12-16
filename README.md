@@ -69,6 +69,17 @@ First results (Safety Buffer ₹5,000): no shop meets every mark. festival and p
 
 late-payer first failed badly (Week 1 Hit Rate 0%) because the Forecast assumed overdue Supplier Dues are paid at once. The Forecast now assumes a supplier is paid as late as it usually has been (median over at least 3 past payments; otherwise on time). That lifted late-payer to Hit Rates of 16% / 36% / 46% / 61% and 65% of dips caught, still short of the marks: this shop pays 5–14 days late at random, and the Range does not yet allow for payment timing.
 
+### MCP server: let Claude Code look at a shop
+
+`.mcp.json` plugs `src/mcp.ts` into Claude Code as the `cashsight` server (approve it when Claude Code asks, then start a new session). It has no library: MCP over stdio is one JSON message per line.
+
+| Tool | Power |
+|---|---|
+| `list_shops`, `forecast`, `what_if` | read only; every number comes from the forecasting code |
+| `request_supplier_delay` | can only add a line to `mcp-requests.csv` (git-ignored), marked "waiting for a person"; delay 1 to 30 days; the supplier must exist; never changes a record or payment |
+
+Gate 1 refuses unknown shops, non-number amounts and delays above 30 days. Gate 2 refuses an impossible forecast number. `.claude/settings.json` allows the three read-only tools and asks before `request_supplier_delay`. Made-up shops only.
+
 ## 7. Project Objective
 
 Develop a practical AI agent that addresses a real-world problem in the finance domain.

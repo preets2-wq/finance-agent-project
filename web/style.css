@@ -15,3 +15,8 @@ input[type=text] { width: 100%; box-sizing: border-box; padding: 6px; }
 button { padding: 6px 14px; margin-right: 8px; cursor: pointer; }
 .error { background: #fde8e8; border: 1px solid #e3a0a0; padding: 10px; border-radius: 6px; }
 .notice { background: #fff6dc; border: 1px solid #e6cf80; padding: 10px; border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+input[type=number] { width: 100%; box-sizing: border-box; padding: 6px; }
+.alert-likely { border-left: 5px solid #c0392b; }
+.alert-possible { border-left: 5px solid #e6a117; }

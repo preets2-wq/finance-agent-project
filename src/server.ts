@@ -1,5 +1,7 @@
 #!/usr/bin/env node
+import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
+import { join } from "node:path";
 import { handleApi, newSession, type Session } from "./api.ts";
 
 const MAX_BODY_BYTES = 5_000_000; // room for the CSV uploads of the next stage
@@ -11,6 +13,14 @@ class BodyError extends Error {
     this.status = status;
   }
 }
+
+/** The dashboard's own files, served from a fixed list so a request can never choose which file is read. */
+const WEB_DIR = join(import.meta.dirname, "..", "web");
+const PAGES: Record<string, { file: string; type: string }> = {
+  "/": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
+  "/style.css": { file: "style.css", type: "text/css; charset=utf-8" },
+};
 
 /** The local web server: JSON in, JSON out, reachable only from this computer. */
 export function createAppServer(session: Session = newSession()): Server {
@@ -25,6 +35,11 @@ export function createAppServer(session: Session = newSession()): Server {
       if (host !== "localhost" && host !== "127.0.0.1") return send(403, { error: "Only local access is allowed." });
 
       const url = new URL(req.url ?? "/", "http://localhost");
+      const page = req.method === "GET" ? PAGES[url.pathname] : undefined;
+      if (page) {
+        res.writeHead(200, { "content-type": page.type, "cache-control": "no-store" });
+        return res.end(readFileSync(join(WEB_DIR, page.file)));
+      }
       let body: unknown = {};
       if (req.method === "POST") {
         // A web page on another site cannot send JSON without a permission check we never grant.

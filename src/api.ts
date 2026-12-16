@@ -5,6 +5,7 @@ import { forecastVsActual } from "./history.ts";
 import { FILE_LABELS, loadShop, parseShop, type FileKey, type Shop } from "./records.ts";
 import { claudePrompts, templatePrompts } from "./prompts.ts";
 import { replay, verdicts } from "./replay.ts";
+import { workbookToCsv, XlsxError } from "./xlsx.ts";
 import type Anthropic from "@anthropic-ai/sdk";
 
 /**
@@ -119,15 +120,39 @@ function describeShop(session: Session) {
   };
 }
 
-/** Shop records uploaded as CSV text. Only sales, purchases and supplier payments are required. */
+/** Sheet names (lower case, letters only) that mean one of the shop files. */
+const SHEET_KEYS: Record<string, FileKey> = {
+  sales: "sales", purchases: "purchases", supplierpayments: "supplierPayments", customerrepayments: "customerRepayments",
+  suppliers: "suppliers", fixedexpenses: "fixedExpenses", cashpositions: "cashPositions",
+};
+
+/** Shop records uploaded as CSV text, or as an Excel workbook whose sheets are named like the files. Only sales, purchases and supplier payments are required. */
 function upload(session: Session, body: unknown) {
   const b = asObject(body);
-  const given = asObject(b.files, "files");
+  const given = b.files === undefined && b.workbook !== undefined ? {} : asObject(b.files, "files");
   const files: Partial<Record<FileKey, string>> = {};
   for (const [key, value] of Object.entries(given)) {
     if (!(key in FILE_LABELS)) throw new ApiError(400, `Unknown file "${key}". Allowed: ${Object.keys(FILE_LABELS).join(", ")}.`);
     if (typeof value !== "string") throw new ApiError(400, `files.${key} must be the CSV text.`);
     files[key as FileKey] = checkedText(FILE_LABELS[key as FileKey], value);
+  }
+
+  const ignoredSheets: string[] = [];
+  if (b.workbook !== undefined) {
+    if (typeof b.workbook !== "string") throw new ApiError(400, "workbook must be the Excel file as base64 text.");
+    let sheets: Map<string, string>;
+    try {
+      sheets = workbookToCsv(Buffer.from(b.workbook, "base64"));
+    } catch (err) {
+      if (err instanceof XlsxError) throw new ApiError(400, err.message);
+      throw new ApiError(400, "That Excel file could not be read.");
+    }
+    for (const [sheet, csv] of sheets) {
+      const key = SHEET_KEYS[sheet.toLowerCase().replace(/[^a-z]/g, "")];
+      if (!key) { ignoredSheets.push(sheet); continue; }
+      if (files[key] !== undefined) throw new ApiError(400, `The ${FILE_LABELS[key]} was sent twice: as a file and as a sheet.`);
+      files[key] = csv;
+    }
   }
 
   if (b.fixedExpenses !== undefined) {
@@ -158,13 +183,13 @@ function upload(session: Session, body: unknown) {
   session.shop = shop;
   session.shopName = name;
   session.history = [];
-  return { ...describeShop(session), defaults };
+  return { ...describeShop(session), defaults, ...(ignoredSheets.length ? { ignoredSheets } : {}) };
 }
 
 /** Uploads must be CSV text: an Excel file (a zip, starting "PK") or other binary is refused with a clear message. */
 function checkedText(label: string, text: string): string {
   if (text.startsWith("PK") || text.includes("\0")) {
-    throw new ApiError(400, `The ${label} is not CSV text (it looks like an Excel or other binary file). Save it as CSV and upload again.`);
+    throw new ApiError(400, `The ${label} is not CSV text (it looks like an Excel or other binary file). Save it as CSV, or send the whole Excel file as a workbook.`);
   }
   return text;
 }

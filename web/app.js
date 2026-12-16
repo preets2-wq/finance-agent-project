@@ -16,6 +16,13 @@ const FILES = [
   { key: "cashPositions", label: "Cash positions", hint: "date, amount (real cash readings, for Replay)" },
 ];
 
+const toBase64 = (buffer) => {
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+
 const el = (tag, attrs = {}, ...kids) => {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) node[k] = v;
@@ -64,7 +71,8 @@ function renderUpload() {
   const done = async (r, title) => {
     await refreshShop();
     const list = (r.defaults ?? []).length ? el("ul", {}, ...r.defaults.map((d) => el("li", {}, d))) : "";
-    show("notice", el("strong", {}, title), " ", `${r.sales.rows} sales rows, ${r.sales.from} to ${r.sales.to}.`, list);
+    const skipped = r.ignoredSheets?.length ? el("p", {}, `Sheets not used (name did not match a file): ${r.ignoredSheets.join(", ")}.`) : "";
+    show("notice", el("strong", {}, title), " ", `${r.sales.rows} sales rows, ${r.sales.from} to ${r.sales.to}.`, list, skipped);
   };
   const guard = (fn) => async () => {
     try { await fn(); } catch (err) { show("error", err.message); }
@@ -79,13 +87,16 @@ function renderUpload() {
     inputs[f.key] = el("input", { type: "file", accept: ".csv,text/csv" });
     return [el("label", {}, f.label, f.required ? " (required) " : " (optional) ", el("small", {}, f.hint)), inputs[f.key]];
   });
+  const workbookInput = el("input", { type: "file", accept: ".xlsx" });
   const send = el("button", { type: "button", onclick: guard(async () => {
     const files = {};
     for (const f of FILES) {
       const file = inputs[f.key].files[0];
       if (file) files[f.key] = await file.text();
     }
-    const r = await call("POST", "/api/shop/upload", { name: name.value || undefined, files });
+    const book = workbookInput.files[0];
+    const workbook = book ? toBase64(await book.arrayBuffer()) : undefined;
+    const r = await call("POST", "/api/shop/upload", { name: name.value || undefined, files, workbook });
     await done(r, "Records uploaded.");
   }) }, "Upload");
   const clear = el("button", { type: "button", onclick: guard(async () => {
@@ -95,8 +106,10 @@ function renderUpload() {
   }) }, "Discard the shop");
 
   const form = el("section", {}, el("h2", {}, "Upload your records (CSV)"),
-    el("p", { className: "muted" }, "Kept in memory on this computer only; nothing is saved or sent anywhere. Excel files are not supported yet: save as CSV."),
-    el("label", {}, "Shop name"), name, ...rows, el("p", {}, send, clear));
+    el("p", { className: "muted" }, "Kept in memory on this computer only; nothing is saved or sent anywhere. Or use one Excel workbook (.xlsx) whose sheets are named like the files below."),
+    el("label", {}, "Shop name"), name,
+    el("label", {}, "Excel workbook (.xlsx) ", el("small", {}, "sheets named Sales, Purchases, Supplier Payments, Customer Repayments, Suppliers, Fixed Expenses, Cash Positions")), workbookInput,
+    el("p", { className: "muted" }, "…or CSV files:"), ...rows, el("p", {}, send, clear));
 
   root.append(sample, form, message);
   return root;

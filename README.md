@@ -71,6 +71,8 @@ late-payer first failed badly (Week 1 Hit Rate 0%) because the Forecast assumed 
 
 Second results, after the Forecast stopped spreading Customer Repayments evenly: the Range now comes from the weekly repayment totals of the history, so a shop that is paid in rare lumps gets a wider Range. patchy-records now meets every mark. festival misses only Week 1 (69%, mark 70%). heavy-udhaar meets every mark except False Alarms (69% of Likely Shortfalls, mark 1 in 3) and now catches 88% of dips (was 25%). late-payer improved to 23% / 55% / 65% / 78% and 74% of dips caught but still fails Weeks 1-2, dips caught and no longer fails False Alarms (33%). Still no shop meets every mark, and these are made-up shops that this change was tested on, so it proves nothing about real retailers.
 
+Third results, after the Range also allowed for payment timing (a supplier paid promptly, as usual, or slowly, taken from the 20th, 50th and 80th percentile of how late they have been): late-payer improved to 65% / 89% / 90% / 94% and 96% of dips caught, with 33% False Alarms, so it now misses only the Week 1 Hit Rate (65%, mark 70%). The other shops did not change. Still only patchy-records meets every mark; festival misses Week 1 (69%) and heavy-udhaar fails False Alarms (69%). Same caveat: made-up shops, tested on the shops that exposed the problem.
+
 ### Web API and CSV upload (in progress)
 
 `npm run server` starts a local server on 127.0.0.1 (port 4000, or `PORT`). One shop at a time, kept in memory only and never written to disk.

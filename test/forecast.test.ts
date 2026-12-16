@@ -183,3 +183,15 @@ test("a supplier usually paid late is assumed to be paid late again; too little 
   // Payments dated on or after the forecast date are not yet known.
   assert.equal(usualLateness(purchases, payments, new Map(), "A", "2027-04-10"), 0);
 });
+
+test("payment timing is a Range: a prompt case, the usual case and a slow case", () => {
+  const buy = (date: string) => ({ date, supplier: "A", amount: 1000, mode: "credit" as const });
+  const pay = (date: string) => ({ date, supplier: "A", amount: 1000 });
+  // Credit Days 30: due 31 Jan, 3 Mar, 31 Mar; paid 5, 10 and 15 days late.
+  const purchases = [buy("2027-01-01"), buy("2027-02-01"), buy("2027-03-01")];
+  const payments = [pay("2027-02-05"), pay("2027-03-13"), pay("2027-04-15")];
+  const lateness = (q: number) => usualLateness(purchases, payments, new Map(), "A", "2027-05-01", q);
+  assert.equal(lateness(0.5), 10);
+  assert.equal(lateness(0.2), 7);
+  assert.equal(lateness(0.8), 13);
+});

@@ -115,30 +115,43 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
   const unknownSuppliers = new Set(purchases.filter((p) => p.mode === "credit" && !shop.creditDays.has(p.supplier) && p.supplier !== "your extra stock order").map((p) => p.supplier));
   if (unknownSuppliers.size) notes.push(`Not in suppliers.csv, so ${DEFAULT_CREDIT_DAYS} Credit Days assumed: ${[...unknownSuppliers].join(", ")}.`);
 
-  const late = new Map<string, number>();
-  for (const supplier of new Set(shop.purchases.map((p) => p.supplier))) {
-    const days = usualLateness(shop.purchases, shop.supplierPayments, shop.creditDays, supplier, today);
-    if (days > 0) late.set(supplier, days);
-  }
-  let dues = [
+  // When a supplier is paid is uncertain, so the Range uses three cases: paid promptly (20th percentile of how late
+  // they have been), as usual (median), and slowly (80th percentile). Promptly gives the lowest cash, slowly the highest.
+  const latenessAt = (q: number) => {
+    const days = new Map<string, number>();
+    for (const supplier of new Set(shop.purchases.map((p) => p.supplier))) {
+      const d = usualLateness(shop.purchases, shop.supplierPayments, shop.creditDays, supplier, today, q);
+      if (d > 0) days.set(supplier, d);
+    }
+    return days;
+  };
+  const late = latenessAt(0.5);
+  const baseDues = [
     ...supplierDues(purchases, shop.supplierPayments, shop.creditDays, today),
     ...expectedPurchaseDues(shop, windowStart, today, horizonEnd),
-  ].map((d) => ({ ...d, date: addDays(d.date, late.get(d.supplier) ?? 0) }));
+  ];
   for (const [supplier, days] of late) notes.push(`${supplier} has usually been paid ${days} days after the due date, so the Forecast assumes the same.`);
-  if (scenario?.kind === "delay") {
-    if (!dues.some((d) => d.supplier === scenario.supplier)) throw new Error(`No unpaid Supplier Dues for "${scenario.supplier}".`);
-    dues = dues.map((d) => (d.supplier === scenario.supplier ? { ...d, date: addDays(d.date < today ? today : d.date, scenario.days) } : d));
-  }
-
-  const outflows: Outflow[] = [
-    ...dues.map((d) => (d.date < today
-      ? { date: today, amount: d.amount, label: `${d.supplier} (overdue since ${d.date})`, overdue: true }
-      : { date: d.date, amount: d.amount, label: d.supplier, expected: d.expected })),
+  const steadyOutflows: Outflow[] = [
     ...fixedExpenseDates(shop, today, horizonEnd),
     // shortcut: only a Scenario can add a future cash purchase; real records stop before today.
     ...purchases.filter((p) => p.mode === "cash" && p.date >= today && p.date <= horizonEnd)
       .map((p) => ({ date: p.date, amount: p.amount, label: p.supplier })),
-  ].filter((o) => o.date <= horizonEnd);
+  ];
+  const outflowsFor = (lateness: Map<string, number>): Outflow[] => {
+    let dues = baseDues.map((d) => ({ ...d, date: addDays(d.date, lateness.get(d.supplier) ?? 0) }));
+    if (scenario?.kind === "delay") {
+      if (!dues.some((d) => d.supplier === scenario.supplier)) throw new Error(`No unpaid Supplier Dues for "${scenario.supplier}".`);
+      dues = dues.map((d) => (d.supplier === scenario.supplier ? { ...d, date: addDays(d.date < today ? today : d.date, scenario.days) } : d));
+    }
+    return [
+      ...dues.map((d) => (d.date < today
+        ? { date: today, amount: d.amount, label: `${d.supplier} (overdue since ${d.date})`, overdue: true }
+        : { date: d.date, amount: d.amount, label: d.supplier, expected: d.expected })),
+      ...steadyOutflows,
+    ].filter((o) => o.date <= horizonEnd);
+  };
+  const outflows = outflowsFor(late); // the usual case: what the owner is shown
+  const outflowsByRange = { low: outflowsFor(latenessAt(0.2)), likely: outflows, high: outflowsFor(latenessAt(0.8)) };
 
   // --- Walk forward day by day ---
   const position: Range = { low: openingCashPosition, likely: openingCashPosition, high: openingCashPosition };
@@ -151,8 +164,8 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
     const opening = roundRange(position);
     for (let d = 0; d < 7; d++) {
       const date = addDays(start, d);
-      const out = cashStockPerDay + sum(outflows.filter((o) => o.date === date).map((o) => o.amount));
       for (const k of ["low", "likely", "high"] as const) {
+        const out = cashStockPerDay + sum(outflowsByRange[k].filter((o) => o.date === date).map((o) => o.amount));
         position[k] += takingsRange[weekdayOf(date)][k] + repaymentsPerDay[k] - out;
         lowest[k] = Math.min(lowest[k], position[k]);
       }
@@ -222,6 +235,7 @@ export function usualLateness(
   creditDays: Map<string, number>,
   supplier: string,
   today: string,
+  q = 0.5,
 ): number {
   const byDate = (a: { date: string }, b: { date: string }) => a.date.localeCompare(b.date);
   const credit = purchases.filter((p) => p.supplier === supplier && p.mode === "credit" && p.date < today).sort(byDate);
@@ -235,7 +249,7 @@ export function usualLateness(
     if (!clearedOn) break;
     late.push(daysBetween(addDays(p.date, creditDays.get(supplier) ?? DEFAULT_CREDIT_DAYS), clearedOn));
   }
-  return late.length < 3 ? 0 : Math.max(0, Math.round(percentile(late, 0.5)));
+  return late.length < 3 ? 0 : Math.max(0, Math.round(percentile(late, q)));
 }
 
 /** Unpaid Supplier Dues: each credit purchase falls due after the supplier's Credit Days; payments clear the oldest first. */

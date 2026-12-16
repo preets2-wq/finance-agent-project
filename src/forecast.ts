@@ -92,7 +92,16 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
   }));
 
   // --- Steady daily averages ---
-  const repaymentsPerDay = sum(shop.customerRepayments.filter((r) => inWindow(r.date)).map((r) => r.amount)) / windowDays;
+  // Customer Repayments can arrive in rare large lumps, so their Range comes from the weekly totals, not one flat average.
+  const weeklyRepayments: number[] = Array.from({ length: historyWeeks }, () => 0);
+  for (const r of shop.customerRepayments) {
+    if (inWindow(r.date)) weeklyRepayments[Math.floor(daysBetween(windowStart, r.date) / 7)] += r.amount;
+  }
+  const repaymentsPerDay: Range = {
+    low: percentile(weeklyRepayments, RANGE_PERCENTILES.low) / 7,
+    likely: percentile(weeklyRepayments, RANGE_PERCENTILES.likely) / 7,
+    high: percentile(weeklyRepayments, RANGE_PERCENTILES.high) / 7,
+  };
   const cashStockPerDay = sum(shop.purchases.filter((p) => p.mode === "cash" && inWindow(p.date)).map((p) => p.amount)) / windowDays;
 
   // --- Known outflows on set days ---
@@ -144,7 +153,7 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
       const date = addDays(start, d);
       const out = cashStockPerDay + sum(outflows.filter((o) => o.date === date).map((o) => o.amount));
       for (const k of ["low", "likely", "high"] as const) {
-        position[k] += takingsRange[weekdayOf(date)][k] + repaymentsPerDay - out;
+        position[k] += takingsRange[weekdayOf(date)][k] + repaymentsPerDay[k] - out;
         lowest[k] = Math.min(lowest[k], position[k]);
       }
       days.push({ date, ...roundRange(position) });

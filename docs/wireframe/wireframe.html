@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CashSight – Wireframes</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #ddd; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #222; font-size: 10.5pt; }
+  .page { width: 297mm; height: 210mm; padding: 11mm 13mm; background: #fff; margin: 0 auto 8mm;
+          display: flex; flex-direction: column; page-break-after: always; break-after: page; overflow: hidden; }
+  @media print { html, body { background: #fff; } .page { margin: 0; } }
+  body.one .page { display: none; margin: 0; }
+  body.one .page.show { display: flex; }
+
+  /* page heading */
+  .head { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 2px solid #222; padding-bottom: 2.5mm; margin-bottom: 5mm; }
+  .head h1 { font-size: 17pt; margin: 0; font-weight: 600; }
+  .head .step { font-size: 9.5pt; color: #555; letter-spacing: .3px; }
+  .head .step b { color: #222; }
+  .foot { margin-top: auto; padding-top: 3mm; font-size: 8pt; color: #777; display: flex; justify-content: space-between; border-top: 1px solid #ccc; }
+
+  .body { display: flex; gap: 7mm; flex: 1; min-height: 0; }
+  .notes { width: 68mm; font-size: 9.5pt; line-height: 1.4; }
+  .notes h3 { font-size: 10pt; margin: 0 0 2.5mm; text-transform: uppercase; letter-spacing: .6px; color: #555; }
+  .notes ol { list-style: none; padding: 0; margin: 0; }
+  .notes li { display: flex; gap: 2.5mm; margin-bottom: 3.2mm; }
+  .notes .why { margin-top: 4mm; padding: 3mm; border: 1px dashed #999; font-size: 9pt; color: #444; }
+
+  /* browser frame */
+  .frame { flex: 1; border: 1.6px solid #222; border-radius: 6px; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .bar { height: 7mm; border-bottom: 1.2px solid #222; display: flex; align-items: center; gap: 1.5mm; padding: 0 3mm; background: #f4f4f4; }
+  .bar i { width: 2.4mm; height: 2.4mm; border-radius: 50%; border: 1px solid #555; display: inline-block; }
+  .bar .url { margin-left: 3mm; flex: 1; height: 4.4mm; border: 1px solid #999; border-radius: 3px; background: #fff; font-size: 7.5pt; color: #666; padding: 0 2mm; line-height: 4.2mm; }
+  .apphead { display: flex; align-items: center; gap: 5mm; padding: 2.6mm 4mm; border-bottom: 1.2px solid #222; }
+  .logo { font-weight: 700; font-size: 12pt; }
+  .tabs { display: flex; gap: 1.5mm; }
+  .tab { border: 1px solid #888; padding: .8mm 2.4mm; border-radius: 3px; font-size: 8.5pt; color: #444; }
+  .tab.on { background: #222; color: #fff; border-color: #222; }
+  .shopline { margin-left: auto; font-size: 8.5pt; color: #555; }
+  .content { padding: 4mm 5mm; flex: 1; display: flex; flex-direction: column; gap: 3.5mm; min-height: 0; }
+
+  /* wire widgets */
+  h2.w { font-size: 11.5pt; margin: 0; font-weight: 600; }
+  .sec { border: 1px solid #999; border-radius: 4px; padding: 3mm 3.5mm; position: relative; }
+  .row { display: flex; gap: 3mm; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 6mm; }
+  .lab { font-size: 8.5pt; color: #444; }
+  .input { border: 1px solid #777; border-radius: 3px; height: 6.4mm; padding: 0 2mm; font-size: 8.5pt; color: #888; display: flex; align-items: center; background: #fff; }
+  .btn { border: 1.5px solid #222; border-radius: 4px; padding: 1mm 3.5mm; font-size: 8.5pt; font-weight: 600; display: inline-block; background: #fff; white-space: nowrap; }
+  .btn.p { background: #222; color: #fff; }
+  .muted { color: #777; font-size: 8.5pt; }
+  .note { background: #f1f1f1; border-left: 3px solid #222; padding: 2mm 3mm; font-size: 8.5pt; }
+  .warn { border: 1.5px solid #222; border-radius: 4px; padding: 2.5mm 3mm; font-size: 9pt; position: relative; }
+  .warn.soft { border-style: dashed; }
+  .pill { display: inline-block; font-size: 7.5pt; font-weight: 700; border: 1.3px solid #222; border-radius: 10px; padding: 0 2mm; margin-right: 1.5mm; }
+  .pill.dark { background: #222; color: #fff; }
+  table.w { border-collapse: collapse; width: 100%; font-size: 8.5pt; }
+  table.w th, table.w td { border: 1px solid #aaa; padding: 1.2mm 2mm; text-align: left; }
+  table.w th { background: #eee; font-weight: 600; }
+  table.w td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .txt { height: 2mm; background: #ccc; border-radius: 1mm; margin: 1.3mm 0; }
+
+  /* numbered markers */
+  .m { display: inline-flex; align-items: center; justify-content: center; width: 5mm; height: 5mm; min-width: 5mm; border-radius: 50%;
+       background: #d9480f; color: #fff; font-size: 7.5pt; font-weight: 700; font-style: normal; }
+  .sec > .m, .warn > .m, .frame .pin { position: absolute; top: -2.5mm; right: -2.5mm; }
+
+  /* cover */
+  .cover h1.big { font-size: 30pt; margin: 6mm 0 1mm; }
+  .cover .sub { font-size: 13pt; color: #444; margin-bottom: 8mm; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 2mm 0 8mm; }
+  .fstep { flex: 1; border: 1.6px solid #222; border-radius: 6px; padding: 4mm; }
+  .fstep .k { font-size: 8.5pt; color: #666; text-transform: uppercase; letter-spacing: .6px; }
+  .fstep .t { font-size: 13pt; font-weight: 700; margin: 1mm 0; }
+  .fstep .s { font-size: 9pt; color: #444; line-height: 1.35; }
+  .fstep .sc { margin-top: 2.5mm; font-size: 8.5pt; border-top: 1px dashed #999; padding-top: 2mm; }
+  .arrow { width: 9mm; display: flex; align-items: center; justify-content: center; font-size: 16pt; color: #222; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6mm; font-size: 9.5pt; line-height: 1.45; }
+  .cols h3 { font-size: 10pt; margin: 0 0 1.5mm; text-transform: uppercase; letter-spacing: .6px; color: #555; }
+  .cols ul { margin: 0; padding-left: 4.5mm; }
+
+  /* phones */
+  .phones { display: flex; gap: 9mm; justify-content: center; flex: 1; align-items: flex-start; }
+  .phone { width: 62mm; height: 128mm; border: 1.8px solid #222; border-radius: 7mm; padding: 6mm 3mm 5mm; display: flex; flex-direction: column; position: relative; }
+  .phone .scr { border: 1px solid #999; border-radius: 2mm; flex: 1; padding: 3mm; display: flex; flex-direction: column; gap: 2.5mm; font-size: 8.5pt; }
+  .phone .cap { text-align: center; font-size: 9pt; font-weight: 600; margin-top: 3mm; }
+  .phone .pin { position: absolute; top: -2.5mm; right: -2.5mm; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page cover">
+  <div class="head"><h1>CashSight · Wireframes</h1><span class="step">Group 5 · Preet Shah, Sahil Adwani</span></div>
+  <h1 class="big">CashSight</h1>
+  <div class="sub">A four-week cash outlook for GST-registered kirana and general stores, so the owner sees a cash gap before a supplier bill arrives.</div>
+
+  <div class="flow">
+    <div class="fstep"><div class="k">Step 1</div><div class="t">Connect</div><div class="s">Bring in sales, purchases and supplier payments from the billing app (CSV or Excel).</div><div class="sc">Screen 1 · Upload</div></div>
+    <div class="arrow">→</div>
+    <div class="fstep"><div class="k">Step 2</div><div class="t">Forecast</div><div class="s">Four weeks of cash in and out, shown as a Range (low / likely / high), never one number.</div><div class="sc">Screen 2 · Forecast</div></div>
+    <div class="arrow">→</div>
+    <div class="fstep"><div class="k">Step 3</div><div class="t">Prompt</div><div class="s">Plain-words alerts for a Likely or Possible Shortfall, and “what if” checks before a big buy.</div><div class="sc">Screens 3–4 · Shortfall Alerts, Scenarios</div></div>
+    <div class="arrow">→</div>
+    <div class="fstep"><div class="k">Step 4</div><div class="t">Review</div><div class="s">Compare the Forecast with the cash the owner really had, so trust is earned, not assumed.</div><div class="sc">Screen 5 · Forecast vs Actual</div></div>
+  </div>
+
+  <div class="cols">
+    <div><h3>Who it is for</h3><ul><li>Owner of a GST-registered kirana / general store, turnover up to ₹1.5 crore</li><li>Gujarat and Maharashtra</li><li>Already keeps records in a billing or ledger app</li></ul></div>
+    <div><h3>Design rules</h3><ul><li>Every number is computed by code; AI only words it</li><li>Show a Range, so the owner sees the uncertainty</li><li>Plain words, in rupees and dates</li><li>No loans or credit offers on any screen</li></ul></div>
+    <div><h3>How to read these pages</h3><ul><li>Grey boxes and lines stand for content</li><li><span class="m">1</span> numbered markers point to the notes on the right</li><li>Figures are from a made-up sample shop</li><li>Pages 2–6 match the working prototype; page 7 is planned</li></ul></div>
+  </div>
+  <div class="foot"><span>CashSight · Wireframes</span><span>Page 1 of 7</span></div>
+</section>
+
+<!-- ============ 2. UPLOAD ============ -->
+<section class="page">
+  <div class="head"><h1>Screen 1 · Upload your records</h1><span class="step"><b>Step 1: Connect</b> → Forecast → Prompt → Review</span></div>
+  <div class="body">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">localhost:4000 / upload</div></div>
+      <div class="apphead"><span class="logo">CashSight</span>
+        <div class="tabs"><span class="tab on">Upload</span><span class="tab">Forecast</span><span class="tab">Shortfall Alerts</span><span class="tab">Scenarios</span><span class="tab">Forecast vs Actual</span></div>
+        <span class="shopline">No shop loaded.</span></div>
+      <div class="content">
+        <div class="sec"><span class="m">1</span>
+          <h2 class="w">Try it with made-up data</h2>
+          <div class="row" style="margin-top:2mm"><span class="btn">Load the sample shop</span><span class="muted">A sample kirana shop with three months of records.</span></div>
+        </div>
+        <div class="sec"><span class="m">2</span>
+          <h2 class="w">Upload your records (CSV or Excel)</h2>
+          <div class="row" style="margin-top:2mm"><span class="lab" style="width:24mm">Shop name</span><div class="input" style="width:60mm">Uploaded shop</div></div>
+          <div class="grid2" style="margin-top:2.5mm">
+            <div class="row"><span class="lab" style="width:34mm"><b>Sales</b> · required</span><span class="btn">Choose file</span><span class="muted">sales.csv</span></div>
+            <div class="row"><span class="lab" style="width:34mm">Customer repayments</span><span class="btn">Choose file</span><span class="muted">optional</span></div>
+            <div class="row"><span class="lab" style="width:34mm"><b>Purchases</b> · required</span><span class="btn">Choose file</span><span class="muted">purchases.csv</span></div>
+            <div class="row"><span class="lab" style="width:34mm">Suppliers (Credit Days)</span><span class="btn">Choose file</span><span class="muted">optional</span></div>
+            <div class="row"><span class="lab" style="width:34mm"><b>Supplier payments</b> · req.</span><span class="btn">Choose file</span><span class="muted">payments.csv</span></div>
+            <div class="row"><span class="lab" style="width:34mm">Fixed expenses</span><span class="btn">Choose file</span><span class="muted">optional</span></div>
+          </div>
+          <div class="row" style="margin-top:2.5mm"><span class="lab" style="width:24mm">or Excel</span><span class="btn">Choose workbook (.xlsx)</span><span class="muted">one sheet per file: Sales, Purchases, Supplier Payments …</span></div>
+          <div class="row" style="margin-top:3mm"><span class="btn p">Upload</span><span class="btn">Clear shop</span><span class="muted" style="margin-left:auto">Kept in memory only, never saved to disk.</span><span class="m">3</span></div>
+        </div>
+        <div class="note" style="position:relative"><span class="m" style="position:absolute;top:-2.5mm;right:-2.5mm">4</span>
+          <b>Uploaded shop loaded.</b> 412 sales rows, 1 Oct to 31 Dec.<br>
+          Assumed for missing files: 30 Credit Days for every supplier · no customer repayments · no fixed expenses.
+        </div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><span class="m">1</span><span>A first-time owner (or the class) can try CashSight without real data. The sample shop is made up.</span></li>
+      <li><span class="m">2</span><span>Only three files are required. Headers used by common billing apps (“Bill Date”, “Party Name”) and DD/MM/YYYY dates are accepted as they are.</span></li>
+      <li><span class="m">3</span><span>Privacy promise shown next to the button: one shop at a time, held in memory, cleared on request. No login, no bank data.</span></li>
+      <li><span class="m">4</span><span>After upload the page says what it read and what it <i>assumed</i>, so the owner knows what the Forecast is based on.</span></li>
+    </ol><div class="why"><b>Why this screen:</b> the owner already keeps records in a billing app; CashSight should read them, not ask for new data entry.</div></div>
+  </div>
+  <div class="foot"><span>CashSight · Wireframes</span><span>Page 2 of 7</span></div>
+</section>
+
+<!-- ============ 3. FORECAST ============ -->
+<section class="page">
+  <div class="head"><h1>Screen 2 · Four-week Forecast</h1><span class="step">Connect → <b>Step 2: Forecast</b> → Prompt → Review</span></div>
+  <div class="body">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">localhost:4000 / forecast</div></div>
+      <div class="apphead"><span class="logo">CashSight</span>
+        <div class="tabs"><span class="tab">Upload</span><span class="tab on">Forecast</span><span class="tab">Shortfall Alerts</span><span class="tab">Scenarios</span><span class="tab">Forecast vs Actual</span></div>
+        <span class="shopline">Shop: Sample kirana</span></div>
+      <div class="content">
+        <div class="sec"><span class="m">1</span>
+          <div class="row"><h2 class="w" style="margin-right:auto">Four-week Forecast</h2>
+            <span class="lab">Cash in hand today</span><div class="input" style="width:28mm;color:#222">₹ 45,000</div>
+            <span class="lab">Safety Buffer</span><div class="input" style="width:24mm;color:#222">₹ 5,000</div>
+            <span class="btn p">Make the Forecast</span></div>
+        </div>
+        <div class="sec"><span class="m">2</span>
+          <div class="row"><h2 class="w">Forecast made on 6 Jan</h2><span class="muted" style="margin-left:auto">■ Range (low–high) &nbsp; — Likely &nbsp; - - Safety Buffer</span></div>
+          <svg id="chart" viewBox="0 0 560 150" width="100%" height="44mm" style="display:block;margin-top:1mm"></svg>
+        </div>
+        <div class="sec" style="padding-top:2mm"><span class="m">3</span>
+          <table class="w">
+            <tr><th>Week</th><th>Dates</th><th>Cash in (likely)</th><th>Cash out (likely)</th><th>Lowest Point · low / likely / high</th><th>Status</th></tr>
+            <tr><td>1</td><td>6–12 Jan</td><td class="n">₹ 31,500</td><td class="n">₹ 38,300</td><td class="n">₹ 33,900 / 38,200 / 41,600</td><td>OK</td></tr>
+            <tr><td>2</td><td>13–19 Jan</td><td class="n">₹ 30,800</td><td class="n">₹ 47,600</td><td class="n">₹ 15,200 / 21,400 / 26,800</td><td>OK</td></tr>
+            <tr><td>3</td><td>20–26 Jan</td><td class="n">₹ 32,100</td><td class="n">₹ 61,700</td><td class="n">₹ −12,400 / −5,892 / 1,300</td><td><span class="pill dark">Likely Shortfall</span></td></tr>
+            <tr><td>4</td><td>27 Jan–2 Feb</td><td class="n">₹ 31,200</td><td class="n">₹ 22,100</td><td class="n">₹ −2,100 / 8,300 / 14,900</td><td><span class="pill">Possible Shortfall</span></td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><span class="m">1</span><span>Two inputs only: cash in hand today and the Safety Buffer (the least cash the owner wants to keep).</span></li>
+      <li><span class="m">2</span><span>The chart shows a Range, not a single line. The shaded band is honest about uncertainty; the dip in Week 3 is a Supplier Due.</span></li>
+      <li><span class="m">3</span><span>Each week shows its Lowest Point as low / likely / high. If the <i>likely</i> point falls below the buffer it is a <b>Likely Shortfall</b>; if only the <i>low</i> point does, a <b>Possible Shortfall</b>.</span></li>
+    </ol><div class="why"><b>Why this screen:</b> takings are small and steady but supplier bills come in lumps on ~30-day credit. The owner needs to see <i>when</i> cash runs thin, not just the monthly total.</div></div>
+  </div>
+  <div class="foot"><span>CashSight · Wireframes · figures from a made-up sample shop</span><span>Page 3 of 7</span></div>
+</section>
+
+<!-- ============ 4. SHORTFALL ALERTS ============ -->
+<section class="page">
+  <div class="head"><h1>Screen 3 · Shortfall Alerts</h1><span class="step">Connect → Forecast → <b>Step 3: Prompt</b> → Review</span></div>
+  <div class="body">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">localhost:4000 / alerts</div></div>
+      <div class="apphead"><span class="logo">CashSight</span>
+        <div class="tabs"><span class="tab">Upload</span><span class="tab">Forecast</span><span class="tab on">Shortfall Alerts</span><span class="tab">Scenarios</span><span class="tab">Forecast vs Actual</span></div>
+        <span class="shopline">Shop: Sample kirana</span></div>
+      <div class="content">
+        <h2 class="w">Shortfall Alerts</h2>
+        <div class="warn"><span class="m">1</span>
+          <span class="pill dark">Likely Shortfall</span><b>Week 3 · around 20 Jan</b><br>
+          Cash is likely to fall <b>₹10,892 below your Safety Buffer</b> when Shah Traders’ bill of <b>₹55,000</b> is due on 20 Jan.
+          <div class="muted" style="margin-top:1mm">Lowest Point: ₹ −12,400 / −5,892 / 1,300 (low / likely / high)</div>
+        </div>
+        <div class="warn soft"><span class="m">2</span>
+          <span class="pill">Possible Shortfall</span><b>Week 4 · 27 Jan – 2 Feb</b><br>
+          Cash should stay above your buffer, but on a slow week it could dip to ₹ −2,100.
+        </div>
+        <div class="sec"><span class="m">3</span>
+          <div class="row"><b style="margin-right:auto">In plain words</b><span class="btn">Standard wording</span><span class="btn p">Ask Claude to word it</span></div>
+          <div style="margin-top:2.5mm;border:1px solid #bbb;border-radius:3px;padding:2.5mm;background:#fafafa">
+            <div class="txt" style="width:95%"></div><div class="txt" style="width:88%"></div><div class="txt" style="width:70%"></div>
+          </div>
+          <div class="muted" style="margin-top:1.5mm">Claude sees only the figures above. Every number it writes is checked against the Forecast; if a number doesn’t match, or Claude is unavailable, the standard wording is shown with a note.</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><span class="m">1</span><span>The strongest alert comes first: solid border, the date, the supplier and the amount, so the owner knows exactly what to act on.</span></li>
+      <li><span class="m">2</span><span>A Possible Shortfall has a lighter, dashed style: worth watching, not alarming.</span></li>
+      <li><span class="m">3</span><span>Two ways to read it. The standard wording is a fixed template. “Ask Claude” gives friendlier wording, but AI only <i>words</i> the numbers and never computes them.</span></li>
+    </ol><div class="why"><b>Why this screen:</b> owners act on a short sentence, not a chart. This is the “prompt” in the deck’s flow, e.g. “Full festival order may leave week 3 short.”</div></div>
+  </div>
+  <div class="foot"><span>CashSight · Wireframes · figures from a made-up sample shop</span><span>Page 4 of 7</span></div>
+</section>
+
+<!-- ============ 5. SCENARIOS ============ -->
+<section class="page">
+  <div class="head"><h1>Screen 4 · Scenarios (“What if…?”)</h1><span class="step">Connect → Forecast → <b>Step 3: Prompt</b> → Review</span></div>
+  <div class="body">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">localhost:4000 / scenarios</div></div>
+      <div class="apphead"><span class="logo">CashSight</span>
+        <div class="tabs"><span class="tab">Upload</span><span class="tab">Forecast</span><span class="tab">Shortfall Alerts</span><span class="tab on">Scenarios</span><span class="tab">Forecast vs Actual</span></div>
+        <span class="shopline">Shop: Sample kirana</span></div>
+      <div class="content">
+        <div class="sec"><span class="m">1</span>
+          <h2 class="w">What if…?</h2>
+          <div class="row" style="margin-top:2.5mm">
+            <span class="lab">Change</span><div class="input" style="width:52mm;color:#222">Extra cash purchase &nbsp;▾</div>
+            <span class="lab">Amount</span><div class="input" style="width:26mm;color:#222">₹ 30,000</div>
+            <span class="lab">Date</span><div class="input" style="width:24mm;color:#222">12 Jan</div>
+          </div>
+          <div class="row" style="margin-top:2mm">
+            <span class="muted">Other changes: pay a supplier later (supplier name + days) · an expected purchase on credit</span>
+            <span class="btn p" style="margin-left:auto">Compare</span></div>
+        </div>
+        <div class="sec"><span class="m">2</span>
+          <h2 class="w">Before and after</h2>
+          <table class="w" style="margin-top:2mm">
+            <tr><th>Week</th><th>Lowest Point now (likely)</th><th>With this change (likely)</th><th>Status now</th><th>Status with change</th></tr>
+            <tr><td>1</td><td class="n">₹ 38,200</td><td class="n">₹ 38,200</td><td>OK</td><td>OK</td></tr>
+            <tr><td>2</td><td class="n">₹ 21,400</td><td class="n">₹ −8,600</td><td>OK</td><td><span class="pill dark">Likely Shortfall</span></td></tr>
+            <tr><td>3</td><td class="n">₹ −5,892</td><td class="n">₹ −35,892</td><td><span class="pill dark">Likely Shortfall</span></td><td><span class="pill dark">Likely Shortfall</span></td></tr>
+            <tr><td>4</td><td class="n">₹ 8,300</td><td class="n">₹ −21,700</td><td><span class="pill">Possible Shortfall</span></td><td><span class="pill dark">Likely Shortfall</span></td></tr>
+          </table>
+        </div>
+        <div class="note" style="position:relative"><span class="m" style="position:absolute;top:-2.5mm;right:-2.5mm">3</span>
+          A ₹30,000 cash buy on 12 Jan creates a new Likely Shortfall in <b>Week 2</b>. Try buying on credit, or after 20 Jan.
+        </div>
+        <div class="muted">Error example: “No supplier called ‘Nobody Ltd’ in your records.” – plain message, nothing changes.</div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><span class="m">1</span><span>One change at a time, in the owner’s terms: a cash buy, paying a supplier later, or a planned purchase on credit.</span></li>
+      <li><span class="m">2</span><span>Side-by-side before / after for every week; rows that get worse are easy to spot.</span></li>
+      <li><span class="m">3</span><span>A one-line takeaway names the week that changes. The real Forecast is not altered: a Scenario is only a test.</span></li>
+    </ol><div class="why"><b>Why this screen:</b> the big decisions (a festival stock-up, delaying a bill) are where a cash gap is made. The owner can test them <i>before</i> committing.</div></div>
+  </div>
+  <div class="foot"><span>CashSight · Wireframes · figures from a made-up sample shop</span><span>Page 5 of 7</span></div>
+</section>
+
+<!-- ============ 6. FORECAST VS ACTUAL ============ -->
+<section class="page">
+  <div class="head"><h1>Screen 5 · Forecast vs Actual</h1><span class="step">Connect → Forecast → Prompt → <b>Step 4: Review</b></span></div>
+  <div class="body">
+    <div class="frame">
+      <div class="bar"><i></i><i></i><i></i><div class="url">localhost:4000 / actual</div></div>
+      <div class="apphead"><span class="logo">CashSight</span>
+        <div class="tabs"><span class="tab">Upload</span><span class="tab">Forecast</span><span class="tab">Shortfall Alerts</span><span class="tab">Scenarios</span><span class="tab on">Forecast vs Actual</span></div>
+        <span class="shopline">Shop: Sample kirana</span></div>
+      <div class="content">
+        <div class="sec"><span class="m">1</span>
+          <h2 class="w">Forecast vs Actual</h2>
+          <div class="row" style="margin-top:2.5mm">
+            <span class="lab">Date</span><div class="input" style="width:26mm;color:#222">10 Jan</div>
+            <span class="lab">Cash you actually had</span><div class="input" style="width:30mm;color:#222">₹ 56,375</div>
+            <span class="btn p">Check</span></div>
+        </div>
+        <div class="sec"><span class="m">2</span>
+          <h2 class="w">Your cash was above the Range by ₹14,775</h2>
+          <svg viewBox="0 0 560 70" width="100%" height="22mm" style="display:block;margin-top:2mm">
+            <line x1="20" y1="35" x2="540" y2="35" stroke="#999" stroke-width="1"/>
+            <rect x="140" y="22" width="220" height="26" fill="#ddd" stroke="#555"/>
+            <line x1="250" y1="18" x2="250" y2="52" stroke="#222" stroke-width="2.5"/>
+            <text x="140" y="64" font-size="10" text-anchor="middle" fill="#444">low ₹33,900</text>
+            <text x="250" y="13" font-size="10" text-anchor="middle" fill="#222">likely ₹38,200</text>
+            <text x="360" y="64" font-size="10" text-anchor="middle" fill="#444">high ₹41,600</text>
+            <circle cx="470" cy="35" r="7" fill="#d9480f"/>
+            <text x="470" y="13" font-size="10" text-anchor="middle" font-weight="700" fill="#222">actual ₹56,375</text>
+          </svg>
+          <div class="muted">Other outcomes use the same words: “inside the Range”, “below the Range by ₹…”, or “nothing to compare” when the date is not in this Forecast.</div>
+        </div>
+        <div class="sec"><span class="m">3</span>
+          <b>How CashSight has done for this shop</b>
+          <table class="w" style="margin-top:2mm">
+            <tr><th></th><th>Week 1</th><th>Week 2</th><th>Week 3</th><th>Week 4</th></tr>
+            <tr><td>Hit Rate (real cash inside the Range)</td><td class="n">79%</td><td class="n">100%</td><td class="n">100%</td><td class="n">100%</td></tr>
+          </table>
+          <div class="muted" style="margin-top:1mm">Planned, example figures: shown once there are enough past Forecasts to compare.</div>
+        </div>
+      </div>
+    </div>
+    <div class="notes"><h3>Notes</h3><ol>
+      <li><span class="m">1</span><span>The owner types the cash they really had on a day; nothing else is needed.</span></li>
+      <li><span class="m">2</span><span>The answer is one sentence plus a simple bar: the Range in grey, the likely point as a line, the real cash as a dot.</span></li>
+      <li><span class="m">3</span><span>A track record (Hit Rate per week) tells the owner how far to trust the Forecast. Marked as planned for this screen.</span></li>
+    </ol><div class="why"><b>Why this screen:</b> a forecast nobody checks is not trusted. Showing hits <i>and</i> misses openly is how CashSight earns the owner’s trust.</div></div>
+  </div>
+  <div class="foot"><span>CashSight · Wireframes · figures from a made-up sample shop</span><span>Page 6 of 7</span></div>
+</section>
+
+<!-- ============ 7. MOBILE (PLANNED) ============ -->
+<section class="page">
+  <div class="head"><h1>Planned · Inside the billing app on a phone</h1><span class="step">Same four steps, phone-sized · <b>not built yet</b></span></div>
+  <div class="phones">
+    <div><div class="phone"><span class="m pin">1</span><div class="scr">
+      <b style="font-size:10pt">Cash outlook · next 4 weeks</b>
+      <svg viewBox="0 0 200 80" width="100%" height="26mm">
+        <polygon points="5,20 55,28 105,45 150,74 195,52 195,30 150,50 105,26 55,14 5,12" fill="#ddd" stroke="#888"/>
+        <polyline points="5,16 55,21 105,36 150,62 195,41" fill="none" stroke="#222" stroke-width="2"/>
+        <line x1="5" y1="55" x2="195" y2="55" stroke="#222" stroke-dasharray="4 3"/>
+      </svg>
+      <div class="row" style="justify-content:space-between;font-size:7.5pt;color:#555"><span>W1</span><span>W2</span><span>W3</span><span>W4</span></div>
+      <div class="warn" style="font-size:8pt;padding:2mm"><span class="pill dark">1 alert</span> Week 3 may be short</div>
+      <div class="txt" style="width:80%"></div><div class="txt" style="width:60%"></div>
+      <span class="btn p" style="text-align:center;margin-top:auto">See the alert</span>
+    </div><div class="cap">Home card</div></div></div>
+
+    <div><div class="phone"><span class="m pin">2</span><div class="scr">
+      <b style="font-size:10pt">Week 3 · around 20 Jan</b>
+      <span class="pill dark" style="align-self:flex-start">Likely Shortfall</span>
+      <div style="font-size:9pt;line-height:1.4">Cash may fall <b>₹10,892</b> below your buffer when <b>Shah Traders’ ₹55,000</b> is due.</div>
+      <div class="note" style="font-size:8pt">Ideas: ask Shah Traders for a few more days, or move part of the Week 2 order.</div>
+      <span class="btn" style="text-align:center">Try “pay later” ›</span>
+      <span class="btn" style="text-align:center;margin-top:auto">Read in Gujarati / Hindi</span>
+    </div><div class="cap">Alert</div></div></div>
+
+    <div><div class="phone"><span class="m pin">3</span><div class="scr">
+      <b style="font-size:10pt">How did we do?</b>
+      <div class="lab">Cash in hand on 10 Jan</div><div class="input" style="color:#222">₹ 56,375</div>
+      <span class="btn p" style="text-align:center">Check</span>
+      <div class="sec" style="font-size:8.5pt">Above the Range by <b>₹14,775</b>. Good week!</div>
+      <div class="txt" style="width:85%"></div><div class="txt" style="width:55%"></div>
+    </div><div class="cap">Quick check</div></div></div>
+
+    <div class="notes" style="width:62mm"><h3>Notes</h3><ol>
+      <li><span class="m">1</span><span>CashSight lives as a card inside the billing app the owner already opens daily (the partner app licenses it).</span></li>
+      <li><span class="m">2</span><span>One alert per screen, in the owner’s language, with a next step that is not a loan.</span></li>
+      <li><span class="m">3</span><span>Review stays one tap: type today’s cash, see if the Forecast held.</span></li>
+    </ol><div class="why">The web screens (pages 2–6) are the working prototype. This phone version, the language switch, and the “ideas” line are design proposals only.</div></div>
+  </div>
+  <div class="foot"><span>CashSight · Wireframes</span><span>Page 7 of 7</span></div>
+</section>
+
+<script>
+  // Low-fi chart for Screen 2: Range band, likely line, Safety Buffer. Values in ₹ thousands (made-up sample shop).
+  const days  = [0, 4, 7, 10, 14, 17, 19, 20, 23, 26, 28];
+  const likely= [45, 41, 38, 40, 22, 27, 30, -6, -2, 4, 8];
+  const low   = [45, 38, 34, 35, 15, 19, 21, -12, -9, -4, -2];
+  const high  = [45, 44, 42, 45, 28, 34, 37, 1, 6, 11, 15];
+  const X = d => 40 + d * 18.5, Y = v => 130 - (v + 15) * 1.75;
+  const pts = (a) => days.map((d, i) => `${X(d)},${Y(a[i])}`).join(" ");
+  const band = days.map((d, i) => `${X(d)},${Y(high[i])}`).concat(days.slice().reverse().map((d, i) => `${X(d)},${Y(low[days.length - 1 - i])}`)).join(" ");
+  let s = `<polygon points="${band}" fill="#ddd" stroke="#999"/>`;
+  s += `<line x1="40" y1="${Y(5)}" x2="${X(28)}" y2="${Y(5)}" stroke="#222" stroke-dasharray="5 4"/>`;
+  s += `<text x="${X(28)+4}" y="${Y(5)+3}" font-size="9" fill="#222">₹5k</text>`;
+  s += `<line x1="40" y1="${Y(0)}" x2="${X(28)}" y2="${Y(0)}" stroke="#bbb"/>`;
+  s += `<text x="34" y="${Y(0)+3}" font-size="9" text-anchor="end" fill="#666">₹0</text>`;
+  s += `<text x="34" y="${Y(45)+3}" font-size="9" text-anchor="end" fill="#666">₹45k</text>`;
+  s += `<polyline points="${pts(likely)}" fill="none" stroke="#222" stroke-width="2.2"/>`;
+  [0, 7, 14, 21, 28].forEach((d, i) => { s += `<line x1="${X(d)}" y1="8" x2="${X(d)}" y2="134" stroke="#eee"/>`; });
+  ["Week 1", "Week 2", "Week 3", "Week 4"].forEach((w, i) => { s += `<text x="${X(i*7+3.5)}" y="146" font-size="10" text-anchor="middle" fill="#444">${w}</text>`; });
+  s += `<circle cx="${X(20)}" cy="${Y(-6)}" r="5" fill="#d9480f"/>`;
+  s += `<text x="${X(20)+8}" y="${Y(-6)+14}" font-size="9.5" fill="#222">20 Jan: Shah Traders ₹55,000 due</text>`;
+  document.getElementById("chart").innerHTML = s;
+
+  // ?p=N shows only page N (used to export one PNG per page).
+  const p = new URLSearchParams(location.search).get("p");
+  if (p) { document.body.classList.add("one"); document.querySelectorAll(".page")[p - 1].classList.add("show"); }
+</script>
+</body>
+</html>

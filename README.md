@@ -32,7 +32,7 @@ Financial activities often involve analysing large amounts of information, track
 
 ## 4. Current Project Status
 
-Idea 3 was chosen and became **CashSight**: a four-week cash forecast for GST-registered micro-retailers (see `Cashsight.md`). A working command-line prototype runs on a made-up sample shop.
+Idea 3 was chosen and became **CashSight**: a four-week cash forecast for GST-registered micro-retailers (see `Cashsight.md`). A command-line prototype, a local web dashboard (CSV and Excel upload) and an MCP server all run on made-up shops; nothing has been tested on real retailer data, and the Replay results on the hard made-up shops do not yet meet every pass mark (see `Cashsight.md`, section 11).
 
 ## 5. Technology Stack
 

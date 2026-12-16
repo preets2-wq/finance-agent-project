@@ -79,13 +79,22 @@ test("an overdue Supplier Due lands on the forecast date, marked overdue", () =>
   assert.ok(f.notes.some((n) => n.includes("30 Credit Days assumed: B")));
 });
 
-test("Udhaar brings no cash; Customer Repayments and cash stock purchases are daily averages", () => {
+test("Udhaar brings no cash; steady Customer Repayments and cash stock purchases flow as daily averages", () => {
   const s = shop(4, () => 1000, {
     sales: [...shop().sales, ...shop().sales.map((x) => ({ ...x, mode: "udhaar" as const }))],
-    customerRepayments: [{ date: "2027-02-20", amount: 2800 }], // ₹100 a day over 28 days
+    customerRepayments: [1, 8, 15, 22].map((d) => ({ date: `2027-02-${String(d + 14).padStart(2, "0")}`, amount: 700 })), // ₹700 every week: ₹100 a day
     purchases: [{ date: "2027-02-21", supplier: "Market", amount: 5600, mode: "cash" }], // ₹200 a day
   });
   assert.equal(run(s).weeks[0].closing.likely, 7 * (1000 + 100 - 200));
+});
+
+test("lumpy Customer Repayments widen the Range instead of being spread evenly", () => {
+  const s = shop(4, () => 1000, {
+    customerRepayments: [{ date: "2027-02-20", amount: 2800 }], // one lump in one of four weeks
+  });
+  const week = run(s).weeks[0];
+  assert.equal(week.closing.low, week.closing.likely); // a typical or slow week brings nothing
+  assert.equal(week.closing.high - week.closing.likely, 1120); // a good week brings a share of the lump (80th percentile of the weekly totals)
 });
 
 test("Fixed Expenses: weekly on a weekday, monthly on a day that may not exist", () => {
@@ -173,4 +182,16 @@ test("a supplier usually paid late is assumed to be paid late again; too little 
   assert.equal(usualLateness(purchases.slice(0, 2), payments.slice(0, 2), new Map(), "A", "2027-05-01"), 0);
   // Payments dated on or after the forecast date are not yet known.
   assert.equal(usualLateness(purchases, payments, new Map(), "A", "2027-04-10"), 0);
+});
+
+test("payment timing is a Range: a prompt case, the usual case and a slow case", () => {
+  const buy = (date: string) => ({ date, supplier: "A", amount: 1000, mode: "credit" as const });
+  const pay = (date: string) => ({ date, supplier: "A", amount: 1000 });
+  // Credit Days 30: due 31 Jan, 3 Mar, 31 Mar; paid 5, 10 and 15 days late.
+  const purchases = [buy("2027-01-01"), buy("2027-02-01"), buy("2027-03-01")];
+  const payments = [pay("2027-02-05"), pay("2027-03-13"), pay("2027-04-15")];
+  const lateness = (q: number) => usualLateness(purchases, payments, new Map(), "A", "2027-05-01", q);
+  assert.equal(lateness(0.5), 10);
+  assert.equal(lateness(0.2), 7);
+  assert.equal(lateness(0.8), 13);
 });

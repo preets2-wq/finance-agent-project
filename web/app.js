@@ -169,6 +169,7 @@ function renderAlerts() {
   const flagged = f.weeks.filter((w) => w.shortfall);
   root.append(el("h2", {}, "Shortfall Alerts"),
     el("p", { className: "muted" }, `Forecast made on ${f.madeOn}, Safety Buffer ${rupees(f.safetyBuffer)}.`));
+  root.append(explainSection(f));
   if (flagged.length === 0) {
     root.append(el("section", {}, "No Shortfall in the next four weeks: even the low figure stays above the Safety Buffer."));
     return root;
@@ -183,6 +184,25 @@ function renderAlerts() {
       big.length ? el("div", {}, "Biggest payments due:", el("ul", {}, ...big)) : ""));
   }
   return root;
+}
+
+// --- Plain-words summary: standard wording, or Claude on request ---
+
+function explainSection(f) {
+  const out = el("div");
+  const ask = (ai) => async () => {
+    out.replaceChildren(el("p", { className: "muted" }, ai ? "Asking Claude…" : "Writing…"));
+    try {
+      const r = await call("POST", "/api/explain", { today: f.madeOn, cash: f.openingCashPosition, buffer: f.safetyBuffer, ai });
+      out.replaceChildren(
+        el("ul", {}, ...r.prompts.map((p) => el("li", {}, p))),
+        el("p", { className: "muted" }, r.source === "claude" ? "Worded by Claude. Every number was checked against the Forecast." : "Standard wording (no AI)."),
+        r.note ? el("p", { className: "notice" }, r.note) : "");
+    } catch (err) { showError(out, err); }
+  };
+  return el("section", {}, el("h3", {}, "In plain words"),
+    el("p", { className: "muted" }, "“Ask Claude” sends only the figures above (amounts, dates, supplier names), never your uploaded rows, to Anthropic. The standard wording stays on this computer."),
+    el("p", {}, el("button", { type: "button", onclick: ask(false) }, "Standard wording"), el("button", { type: "button", onclick: ask(true) }, "Ask Claude to word it")), out);
 }
 
 // --- Scenarios and Forecast vs Actual ---

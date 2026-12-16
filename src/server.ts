@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server } from "node:http";
 import { join } from "node:path";
-import { handleApi, newSession, type Session } from "./api.ts";
+import { handleApiAsync, newSession, type Session } from "./api.ts";
 
 const MAX_BODY_BYTES = 5_000_000; // room for the CSV uploads of the next stage
 
@@ -46,7 +46,7 @@ export function createAppServer(session: Session = newSession()): Server {
         if (!(req.headers["content-type"] ?? "").startsWith("application/json")) return send(415, { error: "Send JSON with content-type application/json." });
         body = await readJson(req);
       }
-      const result = handleApi(session, req.method ?? "GET", url.pathname, body);
+      const result = await handleApiAsync(session, req.method ?? "GET", url.pathname, body);
       send(result.status, result.body);
     } catch (err) {
       if (err instanceof BodyError) return send(err.status, { error: err.message });

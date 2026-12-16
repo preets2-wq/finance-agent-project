@@ -75,7 +75,7 @@ late-payer first failed badly (Week 1 Hit Rate 0%) because the Forecast assumed 
 
 `POST /api/shop/upload` takes `{ "name"?, "files": { "sales", "purchases", "supplierPayments", "customerRepayments"?, "suppliers"?, "fixedExpenses"?, "cashPositions"? }, "fixedExpenses"?: [...] }`, each file as CSV text. Only sales, purchases and supplier payments are required; the reply lists what was assumed for the rest (30 Credit Days, no customer repayments, no fixed expenses, no Replay). Uploads also accept common billing-app headers (`Bill Date`, `Total Amount`, `Party Name`, ...) and `DD/MM/YYYY` dates. Excel files are not accepted yet. `POST /api/shop/clear` discards the shop.
 
-Open http://localhost:4000 for the dashboard: Upload, Forecast, Shortfall Alerts, Scenarios and Forecast vs Actual. Every figure on screen comes from the forecasting code; the page only lays it out. Explanations written by Claude are not built yet.
+Open http://localhost:4000 for the dashboard: Upload, Forecast, Shortfall Alerts, Scenarios and Forecast vs Actual. Every figure on screen comes from the forecasting code; the page only lays it out. On the Shortfall Alerts page, "Ask Claude to word it" has Claude write the plain-words summary (it sees only formatted figures, and every number it writes is checked against the Forecast); it needs `ant auth login` once. Without it, or if Claude fails, the standard wording is shown with a note.
 
 ## 7. Project Objective
 

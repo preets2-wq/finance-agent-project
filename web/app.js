@@ -1,8 +1,8 @@
 // CashSight dashboard shell. Plain JavaScript; every number on screen comes from the server (ADR 0001).
 const PAGES = [
   { id: "upload", label: "Upload", render: renderUpload },
-  { id: "forecast", label: "Forecast" },
-  { id: "alerts", label: "Shortfall Alerts" },
+  { id: "forecast", label: "Forecast", render: renderForecast },
+  { id: "alerts", label: "Shortfall Alerts", render: renderAlerts },
   { id: "scenarios", label: "Scenarios" },
   { id: "actual", label: "Forecast vs Actual" },
 ];
@@ -99,6 +99,89 @@ function renderUpload() {
     el("label", {}, "Shop name"), name, ...rows, el("p", {}, send, clear));
 
   root.append(sample, form, message);
+  return root;
+}
+
+// --- Forecast and Shortfall Alerts. The server computes every figure; this only lays them out. ---
+
+let lastForecast = null; // the most recent answer, shared by the Forecast and Shortfall Alerts pages
+
+const rupees = (n) => (n < 0 ? "-" : "") + "₹" + Math.abs(n).toLocaleString("en-IN");
+const range = (r) => `${rupees(r.low)} / ${rupees(r.likely)} / ${rupees(r.high)}`;
+const shortfallName = { likely: "Likely Shortfall", possible: "Possible Shortfall" };
+
+function table(head, rows) {
+  return el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", {}, h)))),
+    el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c) => el("td", {}, c))))));
+}
+
+function needShop(root) {
+  if (shop.loaded) return false;
+  root.append(el("p", { className: "notice" }, "No shop is loaded yet. ", el("a", { href: "#upload" }, "Load the sample shop or upload records"), " first."));
+  return true;
+}
+
+function renderForecast() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  const cash = el("input", { type: "number", required: true, value: lastForecast?.openingCashPosition ?? "" });
+  const buffer = el("input", { type: "number", min: 0, value: lastForecast?.safetyBuffer ?? 5000 });
+  const out = el("div");
+  const run = async (event) => {
+    event.preventDefault();
+    try {
+      const data = await call("POST", "/api/forecast", { cash: Number(cash.value), buffer: Number(buffer.value) });
+      lastForecast = data.forecast;
+      out.replaceChildren(forecastView(data.forecast));
+    } catch (err) {
+      out.replaceChildren(el("div", { className: "error", role: "alert" }, err.message));
+    }
+  };
+  const form = el("form", { onsubmit: run }, el("h2", {}, "Four-week Forecast"),
+    el("label", {}, "Cash in hand today (₹) ", el("small", {}, "your Opening Cash Position")), cash,
+    el("label", {}, "Safety Buffer (₹) ", el("small", {}, "the least cash you want to keep")), buffer,
+    el("p", {}, el("button", { type: "submit" }, "Make the Forecast")));
+  root.append(el("section", {}, form), out);
+  if (lastForecast) out.append(forecastView(lastForecast));
+  return root;
+}
+
+function forecastView(f) {
+  const rows = f.weeks.map((w, i) => {
+    const before = i === 0 ? f.openingCashPosition : f.weeks[i - 1].closing.likely;
+    return [`Week ${w.week}`, `${w.start} to ${w.end}`, range(w.closing), rupees(w.closing.likely - before), range(w.lowest), shortfallName[w.shortfall] ?? "None"];
+  });
+  const notes = f.notes.length ? el("ul", {}, ...f.notes.map((n) => el("li", {}, n))) : "";
+  return el("section", {}, el("h2", {}, `Forecast made on ${f.madeOn}`),
+    el("p", { className: "muted" }, "Figures are low / likely / high. Net change is the likely Cash Position at week end minus the week before."),
+    table(["Week", "Dates", "Cash Position at week end", "Net change (likely)", "Lowest Point", "Shortfall"], rows),
+    notes ? el("h3", {}, "Notes") : "", notes);
+}
+
+function renderAlerts() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  if (!lastForecast) {
+    root.append(el("p", { className: "notice" }, "Make a Forecast first: ", el("a", { href: "#forecast" }, "go to Forecast"), "."));
+    return root;
+  }
+  const f = lastForecast;
+  const flagged = f.weeks.filter((w) => w.shortfall);
+  root.append(el("h2", {}, "Shortfall Alerts"),
+    el("p", { className: "muted" }, `Forecast made on ${f.madeOn}, Safety Buffer ${rupees(f.safetyBuffer)}.`));
+  if (flagged.length === 0) {
+    root.append(el("section", {}, "No Shortfall in the next four weeks: even the low figure stays above the Safety Buffer."));
+    return root;
+  }
+  for (const w of flagged) {
+    const cause = w.carriedOver ? "Carried-over Shortfall: the week starts already below the Safety Buffer." : "Caused by this week's own payments.";
+    const big = w.outflows.slice(0, 3).map((o) => el("li", {}, `${o.date}: ${rupees(o.amount)} ${o.label}${o.overdue ? " (overdue)" : ""}${o.expected ? " (expected purchase)" : ""}`));
+    root.append(el("section", { className: w.shortfall === "likely" ? "alert-likely" : "alert-possible" },
+      el("h3", {}, `Week ${w.week} (${w.start} to ${w.end}): ${shortfallName[w.shortfall]}`),
+      el("p", {}, `Lowest Point ${range(w.lowest)}. At the ${w.shortfall === "likely" ? "likely" : "low"} figure you would be ${rupees(w.shortBy)} below the Safety Buffer.`),
+      el("p", { className: "muted" }, cause),
+      big.length ? el("div", {}, "Biggest payments due:", el("ul", {}, ...big)) : ""));
+  }
   return root;
 }
 

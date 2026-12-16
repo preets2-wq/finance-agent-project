@@ -3,8 +3,8 @@ const PAGES = [
   { id: "upload", label: "Upload", render: renderUpload },
   { id: "forecast", label: "Forecast", render: renderForecast },
   { id: "alerts", label: "Shortfall Alerts", render: renderAlerts },
-  { id: "scenarios", label: "Scenarios" },
-  { id: "actual", label: "Forecast vs Actual" },
+  { id: "scenarios", label: "Scenarios", render: renderScenarios },
+  { id: "actual", label: "Forecast vs Actual", render: renderActual },
 ];
 const FILES = [
   { key: "sales", label: "Sales", required: true, hint: "date, amount, mode (cash / upi / udhaar)" },
@@ -183,6 +183,85 @@ function renderAlerts() {
       big.length ? el("div", {}, "Biggest payments due:", el("ul", {}, ...big)) : ""));
   }
   return root;
+}
+
+// --- Scenarios and Forecast vs Actual ---
+
+const field = (label, input, hint) => [el("label", {}, label, hint ? el("small", {}, " " + hint) : ""), input];
+const showError = (out, err) => out.replaceChildren(el("div", { className: "error", role: "alert" }, err.message));
+
+function renderScenarios() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  const cash = el("input", { type: "number", required: true, value: lastForecast?.openingCashPosition ?? "" });
+  const buffer = el("input", { type: "number", min: 0, value: lastForecast?.safetyBuffer ?? 5000 });
+  const kind = el("select", {}, el("option", { value: "buy" }, "Buy stock"), el("option", { value: "delay" }, "Pay a supplier later"));
+  const amount = el("input", { type: "number", min: 1 });
+  const date = el("input", { type: "date" });
+  const mode = el("select", {}, el("option", { value: "cash" }, "Cash"), el("option", { value: "credit" }, "On credit"));
+  const supplier = el("input", { type: "text" });
+  const days = el("input", { type: "number", min: 1 });
+  const buyBox = el("div", {}, ...field("Amount (₹)", amount), ...field("Date of purchase", date), ...field("Paid", mode));
+  const delayBox = el("div", { hidden: true }, ...field("Supplier", supplier, "exactly as in your records"), ...field("Days later", days));
+  kind.onchange = () => { buyBox.hidden = kind.value !== "buy"; delayBox.hidden = kind.value !== "delay"; };
+  const out = el("div");
+  const run = async (event) => {
+    event.preventDefault();
+    const scenario = kind.value === "buy"
+      ? { kind: "buy", amount: Number(amount.value), date: date.value, mode: mode.value }
+      : { kind: "delay", supplier: supplier.value, days: Number(days.value) };
+    try {
+      out.replaceChildren(scenarioView(await call("POST", "/api/scenario", { cash: Number(cash.value), buffer: Number(buffer.value), scenario })));
+    } catch (err) { showError(out, err); }
+  };
+  root.append(el("section", {}, el("form", { onsubmit: run }, el("h2", {}, "What if…?"),
+    el("p", { className: "muted" }, "Nothing is saved or changed: this only compares two Forecasts."),
+    ...field("Cash in hand today (₹)", cash), ...field("Safety Buffer (₹)", buffer), ...field("Scenario", kind), buyBox, delayBox,
+    el("p", {}, el("button", { type: "submit" }, "Compare")))), out);
+  return root;
+}
+
+function scenarioView(r) {
+  const rows = r.base.weeks.map((b, i) => {
+    const a = r.after.weeks[i];
+    return [`Week ${b.week}`, rupees(b.lowest.likely), rupees(a.lowest.likely), rupees(a.lowest.likely - b.lowest.likely),
+      shortfallName[b.shortfall] ?? "None", shortfallName[a.shortfall] ?? "None"];
+  });
+  return el("section", {}, el("h2", {}, "Before and after"),
+    el("p", { className: "muted" }, "Lowest Point is the likely figure."),
+    table(["Week", "Lowest Point now", "Lowest Point after", "Change", "Shortfall now", "Shortfall after"], rows));
+}
+
+function renderActual() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  const today = el("input", { type: "date", required: true, });
+  const cash = el("input", { type: "number", required: true });
+  const buffer = el("input", { type: "number", min: 0, value: lastForecast?.safetyBuffer ?? 5000 });
+  const out = el("div");
+  const run = async (event) => {
+    event.preventDefault();
+    try {
+      const data = await call("POST", "/api/forecast", { today: today.value, cash: Number(cash.value), buffer: Number(buffer.value) });
+      lastForecast = data.forecast;
+      out.replaceChildren(actualView(data.forecastVsActual, Number(cash.value), today.value));
+    } catch (err) { showError(out, err); }
+  };
+  root.append(el("section", {}, el("form", { onsubmit: run }, el("h2", {}, "Forecast vs Actual"),
+    el("p", { className: "muted" }, "Tell CashSight the cash you really have on a later day. It checks that against the Range an earlier Forecast gave for that day, then makes a fresh Forecast from it."),
+    ...field("Date", today, "after the day of an earlier Forecast"), ...field("Cash in hand that day (₹)", cash), ...field("Safety Buffer (₹)", buffer),
+    el("p", {}, el("button", { type: "submit" }, "Check")))), out);
+  if (shop.forecastsThisSession === 0) out.append(el("p", { className: "notice" }, "No Forecast has been made yet in this session. ", el("a", { href: "#forecast" }, "Make one first"), ", then come back on a later date."));
+  return root;
+}
+
+function actualView(v, actual, date) {
+  if (!v) return el("p", { className: "notice" }, `No earlier Forecast in this session covers ${date}, so there is nothing to compare. A fresh Forecast was made from your figure.`);
+  const words = { within: "within the Range", above: `above the Range by ${rupees(v.by)}`, below: `below the Range by ${rupees(v.by)}` };
+  return el("section", { className: v.verdict === "within" ? "" : "alert-possible" },
+    el("h2", {}, `Your cash was ${words[v.verdict]}`),
+    el("p", {}, `The Forecast made on ${v.madeOn} expected ${range(v.expected)} (low / likely / high) for ${date}. You had ${rupees(actual)}.`),
+    el("p", { className: "muted" }, "A fresh Forecast was also made from your figure."));
 }
 
 addEventListener("hashchange", route);

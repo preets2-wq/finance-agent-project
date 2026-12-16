@@ -84,7 +84,7 @@ Third results, after the Range also allowed for payment timing (a supplier paid 
 
 Gate 1 refuses unknown shops, non-number amounts and delays above 30 days. Gate 2 refuses an impossible forecast number. `.claude/settings.json` allows the three read-only tools and asks before `request_supplier_delay`. Made-up shops only.
 
-### Web API and CSV upload (in progress)
+### Web API and dashboard
 
 `npm run server` starts a local server on 127.0.0.1 (port 4000, or `PORT`). One shop at a time, kept in memory only and never written to disk.
 

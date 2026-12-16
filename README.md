@@ -32,7 +32,7 @@ Financial activities often involve analysing large amounts of information, track
 
 ## 4. Current Project Status
 
-Idea 3 was chosen and became **CashSight**: a four-week cash forecast for GST-registered micro-retailers (see `Cashsight.md`). A working command-line prototype runs on a made-up sample shop.
+Idea 3 was chosen and became **CashSight**: a four-week cash forecast for GST-registered micro-retailers (see `Cashsight.md`). A command-line prototype, a local web dashboard (CSV and Excel upload) and an MCP server all run on made-up shops; nothing has been tested on real retailer data, and the Replay results on the hard made-up shops do not yet meet every pass mark (see `Cashsight.md`, section 11).
 
 ## 5. Technology Stack
 
@@ -72,6 +72,14 @@ late-payer first failed badly (Week 1 Hit Rate 0%) because the Forecast assumed 
 Second results, after the Forecast stopped spreading Customer Repayments evenly: the Range now comes from the weekly repayment totals of the history, so a shop that is paid in rare lumps gets a wider Range. patchy-records now meets every mark. festival misses only Week 1 (69%, mark 70%). heavy-udhaar meets every mark except False Alarms (69% of Likely Shortfalls, mark 1 in 3) and now catches 88% of dips (was 25%). late-payer improved to 23% / 55% / 65% / 78% and 74% of dips caught but still fails Weeks 1-2, dips caught and no longer fails False Alarms (33%). Still no shop meets every mark, and these are made-up shops that this change was tested on, so it proves nothing about real retailers.
 
 Third results, after the Range also allowed for payment timing (a supplier paid promptly, as usual, or slowly, taken from the 20th, 50th and 80th percentile of how late they have been): late-payer improved to 65% / 89% / 90% / 94% and 96% of dips caught, with 33% False Alarms, so it now misses only the Week 1 Hit Rate (65%, mark 70%). The other shops did not change. Still only patchy-records meets every mark; festival misses Week 1 (69%) and heavy-udhaar fails False Alarms (69%). Same caveat: made-up shops, tested on the shops that exposed the problem.
+
+### Web API and CSV upload (in progress)
+
+`npm run server` starts a local server on 127.0.0.1 (port 4000, or `PORT`). One shop at a time, kept in memory only and never written to disk.
+
+`POST /api/shop/upload` takes `{ "name"?, "files": { "sales", "purchases", "supplierPayments", "customerRepayments"?, "suppliers"?, "fixedExpenses"?, "cashPositions"? }, "fixedExpenses"?: [...] }`, each file as CSV text. Only sales, purchases and supplier payments are required; the reply lists what was assumed for the rest (30 Credit Days, no customer repayments, no fixed expenses, no Replay). Uploads also accept common billing-app headers (`Bill Date`, `Total Amount`, `Party Name`, ...) and `DD/MM/YYYY` dates. Instead of CSV text you can send `"workbook"`: an Excel .xlsx file as base64, with sheets named Sales, Purchases, Supplier Payments, Customer Repayments, Suppliers, Fixed Expenses, Cash Positions (other sheets are reported and ignored). Dates stored as Excel dates are read correctly; formulas give the value Excel last saved. The reader is written with Node only (no package) and refuses files that unzip to more than 20 MB. `POST /api/shop/clear` discards the shop.
+
+Open http://localhost:4000 for the dashboard: Upload, Forecast, Shortfall Alerts, Scenarios and Forecast vs Actual. Every figure on screen comes from the forecasting code; the page only lays it out. On the Shortfall Alerts page, "Ask Claude to word it" has Claude write the plain-words summary (it sees only formatted figures, and every number it writes is checked against the Forecast); it needs `ant auth login` once. Without it, or if Claude fails, the standard wording is shown with a note.
 
 ## 7. Project Objective
 

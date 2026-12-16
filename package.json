@@ -12,11 +12,12 @@
   },
   "scripts": {
     "cashsight": "node src/cli.ts",
+    "server": "node src/server.ts",
     "sample": "node scripts/make-sample.ts",
     "hard-shops": "node scripts/make-hard-shops.ts",
     "replay-all": "node src/cli.ts replay",
     "typecheck": "tsc --noEmit",
-    "test": "node --test"
+    "test": "node --test --test-concurrency=1"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0"

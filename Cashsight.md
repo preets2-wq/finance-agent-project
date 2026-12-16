@@ -167,6 +167,12 @@ Phase 5 – Testing
 
 11. Current Development Status
 
-Project concept defined. Initial GitHub repository created.
+Status as of 16 December 2026.
 
-The next objective is to develop a functional prototype using JavaScript/TypeScript, Node.js and the integrated VS Code environment.
+Built and tested on made-up data only:
+- The forecasting core (four-week Range, Lowest Point, Likely and Possible Shortfall, Scenarios, Forecast vs Actual) and a command-line tool.
+- Replay, which scores past Forecasts against real cash readings. On four deliberately hard made-up shops none meets every pass mark fixed in advance (festival and patchy-records miss Week 1 Hit Rate; late-payer and heavy-udhaar catch too few dips). This is not evidence about real retailers.
+- A local web dashboard (Upload, Forecast, Shortfall Alerts, Scenarios, Forecast vs Actual) with CSV and Excel upload, kept in memory only, and plain-words summaries that Claude can word on request with a fixed-wording fallback. These are open pull requests, not yet merged.
+- An MCP server so Claude Code can read a shop's Forecast, with one gated request tool.
+
+Not done: a live call to Claude has not been run (it needs `ant auth login`); forecast accuracy work on lumpy customer repayments and payment-timing uncertainty (issue #7); no real retailer data has been used or tested.

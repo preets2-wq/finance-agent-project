@@ -36,18 +36,34 @@ export function readTable(path: string, required: string[]): Row[] {
   } catch {
     throw new Error(`Missing file: ${path}`);
   }
+  return tableFromText(text, path, required);
+}
+
+/** "Bill Date", "bill-date" and "bill_date" are the same column name. */
+const normalizeHeader = (h: string) => h.trim().toLowerCase().replace(/[\s-]+/g, "_");
+
+/**
+ * Reads CSV text (a file's contents, or an upload) whose first row names the columns. `label` names the
+ * source in error messages. `aliases` lists other headers accepted for a required column, in order of preference.
+ */
+export function tableFromText(text: string, label: string, required: string[], aliases: Record<string, string[]> = {}): Row[] {
   let rows: string[][];
   try {
     rows = parseCsv(text);
   } catch (err) {
-    throw new Error(`${path}: ${(err as Error).message}`);
+    throw new Error(`${label}: ${(err as Error).message}`);
   }
-  const header = (rows[0] ?? []).map((h) => h.trim().toLowerCase());
-  const missing = required.filter((c) => !header.includes(c));
-  if (missing.length) throw new Error(`${path}: missing column(s) ${missing.join(", ")}`);
+  const header = (rows[0] ?? []).map(normalizeHeader);
+  const index = new Map<string, number>();
+  for (const column of required) {
+    const found = [column, ...(aliases[column] ?? [])].map((name) => header.indexOf(name)).find((i) => i >= 0);
+    if (found !== undefined) index.set(column, found);
+  }
+  const missing = required.filter((c) => !index.has(c));
+  if (missing.length) throw new Error(`${label}: missing column(s) ${missing.join(", ")}`);
 
   return rows.slice(1).map((fields, i) => ({
     line: i + 2,
-    get: (column: string) => (fields[header.indexOf(column)] ?? "").trim(),
+    get: (column: string) => (fields[index.get(column) ?? header.indexOf(column)] ?? "").trim(),
   }));
 }

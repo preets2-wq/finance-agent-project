@@ -69,6 +69,12 @@ First results (Safety Buffer ₹5,000): no shop meets every mark. festival and p
 
 late-payer first failed badly (Week 1 Hit Rate 0%) because the Forecast assumed overdue Supplier Dues are paid at once. The Forecast now assumes a supplier is paid as late as it usually has been (median over at least 3 past payments; otherwise on time). That lifted late-payer to Hit Rates of 16% / 36% / 46% / 61% and 65% of dips caught, still short of the marks: this shop pays 5–14 days late at random, and the Range does not yet allow for payment timing.
 
+### Web API and CSV upload (in progress)
+
+`npm run server` starts a local server on 127.0.0.1 (port 4000, or `PORT`). One shop at a time, kept in memory only and never written to disk.
+
+`POST /api/shop/upload` takes `{ "name"?, "files": { "sales", "purchases", "supplierPayments", "customerRepayments"?, "suppliers"?, "fixedExpenses"?, "cashPositions"? }, "fixedExpenses"?: [...] }`, each file as CSV text. Only sales, purchases and supplier payments are required; the reply lists what was assumed for the rest (30 Credit Days, no customer repayments, no fixed expenses, no Replay). Uploads also accept common billing-app headers (`Bill Date`, `Total Amount`, `Party Name`, ...) and `DD/MM/YYYY` dates. Excel files are not accepted yet. `POST /api/shop/clear` discards the shop.
+
 ## 7. Project Objective
 
 Develop a practical AI agent that addresses a real-world problem in the finance domain.

@@ -1,0 +1,301 @@
+// CashSight dashboard shell. Plain JavaScript; every number on screen comes from the server (ADR 0001).
+const PAGES = [
+  { id: "upload", label: "Upload", render: renderUpload },
+  { id: "forecast", label: "Forecast", render: renderForecast },
+  { id: "alerts", label: "Shortfall Alerts", render: renderAlerts },
+  { id: "scenarios", label: "Scenarios", render: renderScenarios },
+  { id: "actual", label: "Forecast vs Actual", render: renderActual },
+];
+const FILES = [
+  { key: "sales", label: "Sales", required: true, hint: "date, amount, mode (cash / upi / udhaar)" },
+  { key: "purchases", label: "Purchases", required: true, hint: "date, supplier, amount, mode (cash / credit)" },
+  { key: "supplierPayments", label: "Supplier payments", required: true, hint: "date, supplier, amount" },
+  { key: "suppliers", label: "Suppliers", hint: "supplier, credit_days (otherwise 30 Credit Days)" },
+  { key: "customerRepayments", label: "Customer repayments", hint: "date, amount" },
+  { key: "fixedExpenses", label: "Fixed expenses", hint: "name, amount, every (monthly / weekly), day" },
+  { key: "cashPositions", label: "Cash positions", hint: "date, amount (real cash readings, for Replay)" },
+];
+
+const toBase64 = (buffer) => {
+  let binary = "";
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+};
+
+const el = (tag, attrs = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node[k] = v;
+  node.append(...kids);
+  return node;
+};
+
+async function call(method, path, body) {
+  const res = await fetch(path, { method, headers: { "content-type": "application/json" }, body: method === "POST" ? JSON.stringify(body ?? {}) : undefined });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error ?? "Something went wrong.");
+  return data;
+}
+
+let shop = { loaded: false };
+const refreshShop = async () => {
+  shop = await call("GET", "/api/shop");
+  document.getElementById("shopline").textContent = shop.loaded
+    ? `${shop.name}: ${shop.sales.rows} sales, ${shop.sales.from} to ${shop.sales.to}`
+    : "No shop loaded.";
+};
+
+function renderNav(current) {
+  const nav = document.getElementById("nav");
+  nav.replaceChildren(...PAGES.map((p) => {
+    if (!p.render) return el("span", { title: "Coming in the next step" }, p.label);
+    const a = el("a", { href: `#${p.id}` }, p.label);
+    if (p.id === current) a.setAttribute("aria-current", "page");
+    return a;
+  }));
+}
+
+async function route() {
+  const id = location.hash.slice(1) || "upload";
+  const page = PAGES.find((p) => p.id === id && p.render) ?? PAGES[0];
+  renderNav(page.id);
+  await refreshShop();
+  document.getElementById("page").replaceChildren(page.render());
+}
+
+function renderUpload() {
+  const root = el("div");
+  const message = el("div");
+  const show = (kind, ...kids) => message.replaceChildren(el("div", { className: kind, role: kind === "error" ? "alert" : "status" }, ...kids));
+
+  const done = async (r, title) => {
+    await refreshShop();
+    const list = (r.defaults ?? []).length ? el("ul", {}, ...r.defaults.map((d) => el("li", {}, d))) : "";
+    const skipped = r.ignoredSheets?.length ? el("p", {}, `Sheets not used (name did not match a file): ${r.ignoredSheets.join(", ")}.`) : "";
+    show("notice", el("strong", {}, title), " ", `${r.sales.rows} sales rows, ${r.sales.from} to ${r.sales.to}.`, list, skipped);
+  };
+  const guard = (fn) => async () => {
+    try { await fn(); } catch (err) { show("error", err.message); }
+  };
+
+  const sample = el("section", {}, el("h2", {}, "Try it with made-up data"),
+    el("button", { type: "button", onclick: guard(async () => done(await call("POST", "/api/shop/sample"), "Sample shop loaded.")) }, "Load the sample shop"));
+
+  const name = el("input", { type: "text", maxLength: 60, placeholder: "Uploaded shop" });
+  const inputs = {};
+  const rows = FILES.flatMap((f) => {
+    inputs[f.key] = el("input", { type: "file", accept: ".csv,text/csv" });
+    return [el("label", {}, f.label, f.required ? " (required) " : " (optional) ", el("small", {}, f.hint)), inputs[f.key]];
+  });
+  const workbookInput = el("input", { type: "file", accept: ".xlsx" });
+  const send = el("button", { type: "button", onclick: guard(async () => {
+    const files = {};
+    for (const f of FILES) {
+      const file = inputs[f.key].files[0];
+      if (file) files[f.key] = await file.text();
+    }
+    const book = workbookInput.files[0];
+    const workbook = book ? toBase64(await book.arrayBuffer()) : undefined;
+    const r = await call("POST", "/api/shop/upload", { name: name.value || undefined, files, workbook });
+    await done(r, "Records uploaded.");
+  }) }, "Upload");
+  const clear = el("button", { type: "button", onclick: guard(async () => {
+    await call("POST", "/api/shop/clear");
+    await refreshShop();
+    show("notice", "The shop was discarded from memory.");
+  }) }, "Discard the shop");
+
+  const form = el("section", {}, el("h2", {}, "Upload your records (CSV)"),
+    el("p", { className: "muted" }, "Kept in memory on this computer only; nothing is saved or sent anywhere. Or use one Excel workbook (.xlsx) whose sheets are named like the files below."),
+    el("label", {}, "Shop name"), name,
+    el("label", {}, "Excel workbook (.xlsx) ", el("small", {}, "sheets named Sales, Purchases, Supplier Payments, Customer Repayments, Suppliers, Fixed Expenses, Cash Positions")), workbookInput,
+    el("p", { className: "muted" }, "…or CSV files:"), ...rows, el("p", {}, send, clear));
+
+  root.append(sample, form, message);
+  return root;
+}
+
+// --- Forecast and Shortfall Alerts. The server computes every figure; this only lays them out. ---
+
+let lastForecast = null; // the most recent answer, shared by the Forecast and Shortfall Alerts pages
+
+const rupees = (n) => (n < 0 ? "-" : "") + "₹" + Math.abs(n).toLocaleString("en-IN");
+const range = (r) => `${rupees(r.low)} / ${rupees(r.likely)} / ${rupees(r.high)}`;
+const shortfallName = { likely: "Likely Shortfall", possible: "Possible Shortfall" };
+
+function table(head, rows) {
+  return el("table", {}, el("thead", {}, el("tr", {}, ...head.map((h) => el("th", {}, h)))),
+    el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c) => el("td", {}, c))))));
+}
+
+function needShop(root) {
+  if (shop.loaded) return false;
+  root.append(el("p", { className: "notice" }, "No shop is loaded yet. ", el("a", { href: "#upload" }, "Load the sample shop or upload records"), " first."));
+  return true;
+}
+
+function renderForecast() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  const cash = el("input", { type: "number", required: true, value: lastForecast?.openingCashPosition ?? "" });
+  const buffer = el("input", { type: "number", min: 0, value: lastForecast?.safetyBuffer ?? 5000 });
+  const out = el("div");
+  const run = async (event) => {
+    event.preventDefault();
+    try {
+      const data = await call("POST", "/api/forecast", { cash: Number(cash.value), buffer: Number(buffer.value) });
+      lastForecast = data.forecast;
+      out.replaceChildren(forecastView(data.forecast));
+    } catch (err) {
+      out.replaceChildren(el("div", { className: "error", role: "alert" }, err.message));
+    }
+  };
+  const form = el("form", { onsubmit: run }, el("h2", {}, "Four-week Forecast"),
+    el("label", {}, "Cash in hand today (₹) ", el("small", {}, "your Opening Cash Position")), cash,
+    el("label", {}, "Safety Buffer (₹) ", el("small", {}, "the least cash you want to keep")), buffer,
+    el("p", {}, el("button", { type: "submit" }, "Make the Forecast")));
+  root.append(el("section", {}, form), out);
+  if (lastForecast) out.append(forecastView(lastForecast));
+  return root;
+}
+
+function forecastView(f) {
+  const rows = f.weeks.map((w, i) => {
+    const before = i === 0 ? f.openingCashPosition : f.weeks[i - 1].closing.likely;
+    return [`Week ${w.week}`, `${w.start} to ${w.end}`, range(w.closing), rupees(w.closing.likely - before), range(w.lowest), shortfallName[w.shortfall] ?? "None"];
+  });
+  const notes = f.notes.length ? el("ul", {}, ...f.notes.map((n) => el("li", {}, n))) : "";
+  return el("section", {}, el("h2", {}, `Forecast made on ${f.madeOn}`),
+    el("p", { className: "muted" }, "Figures are low / likely / high. Net change is the likely Cash Position at week end minus the week before."),
+    table(["Week", "Dates", "Cash Position at week end", "Net change (likely)", "Lowest Point", "Shortfall"], rows),
+    notes ? el("h3", {}, "Notes") : "", notes);
+}
+
+function renderAlerts() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  if (!lastForecast) {
+    root.append(el("p", { className: "notice" }, "Make a Forecast first: ", el("a", { href: "#forecast" }, "go to Forecast"), "."));
+    return root;
+  }
+  const f = lastForecast;
+  const flagged = f.weeks.filter((w) => w.shortfall);
+  root.append(el("h2", {}, "Shortfall Alerts"),
+    el("p", { className: "muted" }, `Forecast made on ${f.madeOn}, Safety Buffer ${rupees(f.safetyBuffer)}.`));
+  root.append(explainSection(f));
+  if (flagged.length === 0) {
+    root.append(el("section", {}, "No Shortfall in the next four weeks: even the low figure stays above the Safety Buffer."));
+    return root;
+  }
+  for (const w of flagged) {
+    const cause = w.carriedOver ? "Carried-over Shortfall: the week starts already below the Safety Buffer." : "Caused by this week's own payments.";
+    const big = w.outflows.slice(0, 3).map((o) => el("li", {}, `${o.date}: ${rupees(o.amount)} ${o.label}${o.overdue ? " (overdue)" : ""}${o.expected ? " (expected purchase)" : ""}`));
+    root.append(el("section", { className: w.shortfall === "likely" ? "alert-likely" : "alert-possible" },
+      el("h3", {}, `Week ${w.week} (${w.start} to ${w.end}): ${shortfallName[w.shortfall]}`),
+      el("p", {}, `Lowest Point ${range(w.lowest)}. At the ${w.shortfall === "likely" ? "likely" : "low"} figure you would be ${rupees(w.shortBy)} below the Safety Buffer.`),
+      el("p", { className: "muted" }, cause),
+      big.length ? el("div", {}, "Biggest payments due:", el("ul", {}, ...big)) : ""));
+  }
+  return root;
+}
+
+// --- Plain-words summary: standard wording, or Claude on request ---
+
+function explainSection(f) {
+  const out = el("div");
+  const ask = (ai) => async () => {
+    out.replaceChildren(el("p", { className: "muted" }, ai ? "Asking Claude…" : "Writing…"));
+    try {
+      const r = await call("POST", "/api/explain", { today: f.madeOn, cash: f.openingCashPosition, buffer: f.safetyBuffer, ai });
+      out.replaceChildren(
+        el("ul", {}, ...r.prompts.map((p) => el("li", {}, p))),
+        el("p", { className: "muted" }, r.source === "claude" ? "Worded by Claude. Every number was checked against the Forecast." : "Standard wording (no AI)."),
+        r.note ? el("p", { className: "notice" }, r.note) : "");
+    } catch (err) { showError(out, err); }
+  };
+  return el("section", {}, el("h3", {}, "In plain words"),
+    el("p", { className: "muted" }, "“Ask Claude” sends only the figures above (amounts, dates, supplier names), never your uploaded rows, to Anthropic. The standard wording stays on this computer."),
+    el("p", {}, el("button", { type: "button", onclick: ask(false) }, "Standard wording"), el("button", { type: "button", onclick: ask(true) }, "Ask Claude to word it")), out);
+}
+
+// --- Scenarios and Forecast vs Actual ---
+
+const field = (label, input, hint) => [el("label", {}, label, hint ? el("small", {}, " " + hint) : ""), input];
+const showError = (out, err) => out.replaceChildren(el("div", { className: "error", role: "alert" }, err.message));
+
+function renderScenarios() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  const cash = el("input", { type: "number", required: true, value: lastForecast?.openingCashPosition ?? "" });
+  const buffer = el("input", { type: "number", min: 0, value: lastForecast?.safetyBuffer ?? 5000 });
+  const kind = el("select", {}, el("option", { value: "buy" }, "Buy stock"), el("option", { value: "delay" }, "Pay a supplier later"));
+  const amount = el("input", { type: "number", min: 1 });
+  const date = el("input", { type: "date" });
+  const mode = el("select", {}, el("option", { value: "cash" }, "Cash"), el("option", { value: "credit" }, "On credit"));
+  const supplier = el("input", { type: "text" });
+  const days = el("input", { type: "number", min: 1 });
+  const buyBox = el("div", {}, ...field("Amount (₹)", amount), ...field("Date of purchase", date), ...field("Paid", mode));
+  const delayBox = el("div", { hidden: true }, ...field("Supplier", supplier, "exactly as in your records"), ...field("Days later", days));
+  kind.onchange = () => { buyBox.hidden = kind.value !== "buy"; delayBox.hidden = kind.value !== "delay"; };
+  const out = el("div");
+  const run = async (event) => {
+    event.preventDefault();
+    const scenario = kind.value === "buy"
+      ? { kind: "buy", amount: Number(amount.value), date: date.value, mode: mode.value }
+      : { kind: "delay", supplier: supplier.value, days: Number(days.value) };
+    try {
+      out.replaceChildren(scenarioView(await call("POST", "/api/scenario", { cash: Number(cash.value), buffer: Number(buffer.value), scenario })));
+    } catch (err) { showError(out, err); }
+  };
+  root.append(el("section", {}, el("form", { onsubmit: run }, el("h2", {}, "What if…?"),
+    el("p", { className: "muted" }, "Nothing is saved or changed: this only compares two Forecasts."),
+    ...field("Cash in hand today (₹)", cash), ...field("Safety Buffer (₹)", buffer), ...field("Scenario", kind), buyBox, delayBox,
+    el("p", {}, el("button", { type: "submit" }, "Compare")))), out);
+  return root;
+}
+
+function scenarioView(r) {
+  const rows = r.base.weeks.map((b, i) => {
+    const a = r.after.weeks[i];
+    return [`Week ${b.week}`, rupees(b.lowest.likely), rupees(a.lowest.likely), rupees(a.lowest.likely - b.lowest.likely),
+      shortfallName[b.shortfall] ?? "None", shortfallName[a.shortfall] ?? "None"];
+  });
+  return el("section", {}, el("h2", {}, "Before and after"),
+    el("p", { className: "muted" }, "Lowest Point is the likely figure."),
+    table(["Week", "Lowest Point now", "Lowest Point after", "Change", "Shortfall now", "Shortfall after"], rows));
+}
+
+function renderActual() {
+  const root = el("div");
+  if (needShop(root)) return root;
+  const today = el("input", { type: "date", required: true, });
+  const cash = el("input", { type: "number", required: true });
+  const buffer = el("input", { type: "number", min: 0, value: lastForecast?.safetyBuffer ?? 5000 });
+  const out = el("div");
+  const run = async (event) => {
+    event.preventDefault();
+    try {
+      const data = await call("POST", "/api/forecast", { today: today.value, cash: Number(cash.value), buffer: Number(buffer.value) });
+      lastForecast = data.forecast;
+      out.replaceChildren(actualView(data.forecastVsActual, Number(cash.value), today.value));
+    } catch (err) { showError(out, err); }
+  };
+  root.append(el("section", {}, el("form", { onsubmit: run }, el("h2", {}, "Forecast vs Actual"),
+    el("p", { className: "muted" }, "Tell CashSight the cash you really have on a later day. It checks that against the Range an earlier Forecast gave for that day, then makes a fresh Forecast from it."),
+    ...field("Date", today, "after the day of an earlier Forecast"), ...field("Cash in hand that day (₹)", cash), ...field("Safety Buffer (₹)", buffer),
+    el("p", {}, el("button", { type: "submit" }, "Check")))), out);
+  if (shop.forecastsThisSession === 0) out.append(el("p", { className: "notice" }, "No Forecast has been made yet in this session. ", el("a", { href: "#forecast" }, "Make one first"), ", then come back on a later date."));
+  return root;
+}
+
+function actualView(v, actual, date) {
+  if (!v) return el("p", { className: "notice" }, `No earlier Forecast in this session covers ${date}, so there is nothing to compare. A fresh Forecast was made from your figure.`);
+  const words = { within: "within the Range", above: `above the Range by ${rupees(v.by)}`, below: `below the Range by ${rupees(v.by)}` };
+  return el("section", { className: v.verdict === "within" ? "" : "alert-possible" },
+    el("h2", {}, `Your cash was ${words[v.verdict]}`),
+    el("p", {}, `The Forecast made on ${v.madeOn} expected ${range(v.expected)} (low / likely / high) for ${date}. You had ${rupees(actual)}.`),
+    el("p", { className: "muted" }, "A fresh Forecast was also made from your figure."));
+}
+
+addEventListener("hashchange", route);
+route();

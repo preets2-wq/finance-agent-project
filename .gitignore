@@ -1,3 +1,5 @@
 node_modules/
 shops/*/forecasts.jsonl
 mcp-requests.csv
+
+.env

@@ -1,0 +1,17 @@
+# Render Blueprint: deploys the CashSight public site from this repo.
+# Create it with Render > New > Blueprint > pick this repo. You will be asked for SITE_PASSWORD once; it is never stored in Git.
+services:
+  - type: web
+    name: cashsight
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.ts
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: CASHSIGHT_PUBLIC
+        value: "1"
+      - key: SITE_PASSWORD
+        sync: false

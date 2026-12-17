@@ -299,3 +299,9 @@ function actualView(v, actual, date) {
 
 addEventListener("hashchange", route);
 route();
+
+// On the public site, a visitor can end their visit, which deletes their shop from the server's memory.
+call("GET", "/api/mode").then((mode) => {
+  if (!mode.public) return;
+  document.querySelector("header").append(el("form", { method: "post", action: "/logout" }, el("button", { type: "submit" }, "Log out and delete my data")));
+}).catch(() => {});

@@ -158,6 +158,27 @@ test("HTTP: JSON works end to end; other content types, bad JSON, huge bodies an
   });
 });
 
+test("LAN opt-in: only the hosts handed to the server are added; anything else is still refused", async () => {
+  const hostStatus = async (server: Server, host: string) => {
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const port = (server.address() as AddressInfo).port;
+    try {
+      return await new Promise<number>((resolve, reject) => {
+        const req = request({ host: "127.0.0.1", port, path: "/api/health", headers: { host } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); });
+        req.on("error", reject);
+        req.end();
+      });
+    } finally {
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
+    }
+  };
+  assert.equal(await hostStatus(createAppServer(), "192.168.1.20:4000"), 403); // default: localhost only
+  assert.equal(await hostStatus(createAppServer(newSession(), ["192.168.1.20"]), "192.168.1.20:4000"), 200);
+  assert.equal(await hostStatus(createAppServer(newSession(), ["192.168.1.20"]), "evil.example.com"), 403);
+  assert.equal(await hostStatus(createAppServer(newSession(), ["192.168.1.20"]), "localhost:4000"), 200);
+});
+
 test("the server serves the dashboard shell and only its own files", async () => {
   const server = createAppServer();
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CashSight: see the cash gap four weeks ahead</title>
+<meta name="description" content="CashSight is a four-week cash-flow forecast for GST-registered kirana and general stores. A student prototype for ISP 2026.">
+<meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:#0b1220;color:#eef1f6;font-family:"Inter Tight",system-ui,sans-serif}
+a{color:inherit}
+.film{height:400vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#0b1220 url(hero.jpg) center/cover no-repeat}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,9,18,.92) 0%,rgba(5,9,18,.7) 35%,rgba(5,9,18,0) 65%)}
+nav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 5vw;font-size:14px;letter-spacing:.06em;z-index:3}
+nav .logo{font-weight:800;font-size:18px;letter-spacing:0}nav .logo span{color:#f2b134}
+nav ul{display:flex;gap:28px;list-style:none;text-transform:uppercase;color:#c4ccd8}
+nav ul a{text-decoration:none}nav ul a:hover,nav ul a:focus-visible{color:#fff}
+.copy{position:absolute;left:5vw;top:50%;transform:translateY(-50%);z-index:2;max-width:46vw}
+.big01{font-size:14px;color:#f2b134;letter-spacing:.2em;margin-bottom:12px}
+h1{font-weight:800;font-size:clamp(96px,17vw,260px);line-height:.82;letter-spacing:-.04em}
+.sooner{display:block;font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;color:#f2b134;font-size:clamp(48px,7vw,110px);letter-spacing:0;line-height:1;margin-top:8px}
+.lede{margin:26px 0 30px;font-size:19px;line-height:1.5;color:#d3d9e3;max-width:460px}
+.btn{display:inline-block;background:#f2b134;color:#0b1220;font-weight:700;padding:15px 28px;border-radius:999px;text-decoration:none}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.lines{position:absolute;left:5vw;bottom:12vh;z-index:2;font-size:clamp(20px,2.4vw,32px);font-weight:600;height:1.4em}
+.lines p{position:absolute;white-space:nowrap;opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.lines p.on{opacity:1;transform:none}.lines p:last-child{color:#3a9a7a}
+.card{position:absolute;right:5vw;bottom:14vh;z-index:2;width:300px;padding:20px 22px;border-radius:16px;background:rgba(15,24,42,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);font-size:14px}
+.card h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#aab4c4;margin-bottom:12px;font-weight:600}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.card dt{color:#aab4c4}.card dd{text-align:right}
+.card .st{color:#f2b134;font-weight:700}.card small{display:block;margin-top:12px;color:#8d97a8}
+.hint{position:absolute;right:5vw;top:50%;z-index:2;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#aab4c4;writing-mode:vertical-rl}
+.cream{background:#f4efe4;color:#151a24;padding:14vh 5vw}
+.cream h2{font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-.02em;max-width:800px;margin-bottom:50px}
+.cream h2 em{font-family:"Instrument Serif",serif;font-weight:400;color:#8a5a0b}
+.row{display:grid;grid-template-columns:120px 1fr;gap:30px;padding:30px 0;border-top:1px solid #d8cfbd}
+.row b{font-size:48px;font-weight:800;color:#8a5a0b}
+.row h3{font-size:24px;margin-bottom:6px}.row p{font-size:18px;line-height:1.5;color:#3c4352;max-width:640px}
+footer{background:#0b1220;color:#8d97a8;padding:30px 5vw;font-size:14px;line-height:1.6}
+@media (max-width:700px){
+  nav ul{display:none}.card,.hint{display:none}
+  .copy{max-width:none;right:5vw;top:42%}.lede{font-size:17px}
+  .shade{background:linear-gradient(180deg,rgba(5,9,18,.55),rgba(5,9,18,.85))}
+  .lines{font-size:20px}.lines p{white-space:normal;width:90vw}
+  .row{grid-template-columns:60px 1fr;gap:16px}.row b{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.film{height:auto}.stage{position:relative;height:100vh}
+  .lines p{position:static;opacity:1;transform:none;transition:none;font-size:18px}.lines{height:auto;bottom:6vh}
+}
+</style></head><body>
+<section class="film" aria-label="CashSight introduction">
+  <div class="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="shade"></div>
+    <nav><div class="logo">Cash<span>Sight</span></div><ul><li><a href="#how">How it works</a></li><li><a href="#how">For retailers</a></li><li><a href="#demo">Contact</a></li></ul></nav>
+    <div class="copy">
+      <div class="big01">01 / FOUR-WEEK FORECAST</div>
+      <h1>SEE<span class="sooner">the gap sooner.</span></h1>
+      <p class="lede">CashSight shows a kirana owner, four weeks ahead, the week the cash may not cover the supplier bills, and which bill causes it.</p>
+      <a class="btn" id="demo" href="#how">See how it works</a>
+    </div>
+    <div class="lines" aria-live="polite"><p class="on">Sales come in every day.</p><p>A big supplier bill is due on the 24th.</p><p>CashSight flagged it four weeks early.</p></div>
+    <aside class="card" aria-label="Example alert, made up">
+      <h2>Shortfall alert</h2>
+      <dl><dt>Shop</dt><dd>Shree Ganesh Kirana</dd><dt>Week</dt><dd>2 of 4</dd><dt>Bill</dt><dd>Shah Grain, 24 Dec</dd><dt>Status</dt><dd class="st">Likely Shortfall</dd></dl>
+      <small>Made-up shop and dates.</small>
+    </aside>
+    <div class="hint">Scroll to look closer →</div>
+  </div>
+</section>
+<section class="cream" id="how">
+  <h2>Built for the <em>shop counter</em></h2>
+  <div class="row"><b>01</b><div><h3>Reads the records you already keep</h3><p>Sales, purchases, supplier payments and udhaar, uploaded as CSV or Excel from your billing app. No new forms to fill.</p></div></div>
+  <div class="row"><b>02</b><div><h3>Warns four weeks ahead, and says why</h3><p>A range for each week, not one guessed number. Likely and Possible Shortfalls name the bill behind them, in plain words.</p></div></div>
+  <div class="row"><b>03</b><div><h3>Leaves the decision to you</h3><p>Try "what if I pay this supplier later?" before you act. CashSight forecasts; it never lends, moves money or changes your records.</p></div></div>
+</section>
+<footer>CashSight is a student prototype (ISP 2026, Group 5). The shop, supplier and dates shown are made up. A forecast is an estimate, not a promise. The hero film is a stand-in drawn by code; the class version is made with AI (Google Flow) and says so.</footer>
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lines = [...document.querySelectorAll('.lines p')];
+  if (reduce) return; // show hero.jpg and all three lines, no film
+  const phone = matchMedia('(max-width: 700px)').matches;
+  const dir = phone ? 'frames/phone' : 'frames/desktop', count = phone ? 96 : 192;
+  const src = i => `${dir}/frame_${String(i + 1).padStart(4, '0')}.webp`;
+  const film = document.querySelector('.film'), canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
+  const frames = new Array(count);
+  let shown = -1;
+  function size() { const r = devicePixelRatio || 1; canvas.width = innerWidth * r; canvas.height = innerHeight * r; shown = -1; draw(); }
+  function nearest(i) { for (let d = 0; d < count; d++) { if (frames[i - d]?.complete) return frames[i - d]; if (frames[i + d]?.complete) return frames[i + d]; } }
+  function progress() { const r = film.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight))); }
+  function draw() {
+    const p = progress(), i = Math.min(count - 1, Math.floor(p * count));
+    lines.forEach((l, k) => l.classList.toggle('on', k === Math.min(2, Math.floor(p * 3))));
+    const img = nearest(i); if (!img || i === shown) return; shown = i;
+    const s = Math.max(canvas.width / img.naturalWidth, canvas.height / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s;
+    ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+  }
+  function load() {
+    for (let i = 0; i < count; i++) { const im = new Image(); im.decoding = 'async'; im.onload = () => { if (i === 0) shown = -1; draw(); }; im.src = src(i); frames[i] = im; }
+  }
+  addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+  addEventListener('resize', size);
+  size();
+  // load the frames only after the page has appeared
+  if (document.readyState === 'complete') setTimeout(load, 0); else addEventListener('load', () => setTimeout(load, 0));
+})();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body></html>

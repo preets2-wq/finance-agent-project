@@ -166,9 +166,50 @@ function forecastView(f) {
   });
   const notes = f.notes.length ? el("ul", {}, ...f.notes.map((n) => el("li", {}, n))) : "";
   return el("section", {}, el("h2", {}, `Forecast made on ${f.madeOn}`),
+    statsView(f), chart3d(f),
     el("p", { className: "muted" }, "Figures are low / likely / high. Net change is the likely Cash Position at week end minus the week before."),
-    table(["Week", "Dates", "Cash Position at week end", "Net change (likely)", "Lowest Point", "Shortfall"], rows),
+    el("div", { className: "table-wrap" }, table(["Week", "Dates", "Cash Position at week end", "Net change (likely)", "Lowest Point", "Shortfall"], rows)),
     notes ? el("h3", {}, "Notes") : "", notes);
+}
+
+// Headline figures, picked from the server's Forecast (nothing is calculated here).
+function statsView(f) {
+  const lowest = f.weeks.reduce((a, w) => (w.lowest.likely < a.lowest.likely ? w : a));
+  const flagged = f.weeks.filter((w) => w.shortfall).length;
+  const stat = (label, value, kind = "") => el("div", { className: `stat ${kind}` }, el("small", {}, label), el("strong", {}, value));
+  return el("div", { className: "stats" },
+    stat("Cash in hand today", rupees(f.openingCashPosition)),
+    stat("Safety Buffer", rupees(f.safetyBuffer)),
+    stat(`Lowest Point (Week ${lowest.week})`, rupees(lowest.lowest.likely), lowest.lowest.likely < f.safetyBuffer ? "bad" : "good"),
+    stat("Weeks with a Shortfall", `${flagged} of ${f.weeks.length}`, flagged ? "bad" : "good"));
+}
+
+// A 3D block per week: its top is the likely Lowest Point; the dashed outline reaches the high figure.
+// Blocks stand on the lowest figure shown, so weeks below ₹0 are still visible; a line marks ₹0.
+function chart3d(f) {
+  const top = Math.max(1, f.safetyBuffer, ...f.weeks.map((w) => w.lowest.high));
+  const bottom = Math.min(0, ...f.weeks.map((w) => w.lowest.likely)) * 1.15;
+  const px = (n) => `${Math.round(((n - bottom) / (top - bottom)) * 200) + 6}px`;
+  const floor = el("div", { className: "floor" }, el("div", { className: "ground" }));
+  const plane = el("div", { className: "buffer-plane" }, el("span", {}, `Safety Buffer ${rupees(f.safetyBuffer)}`));
+  plane.style.setProperty("--h", px(f.safetyBuffer));
+  if (bottom < 0) {
+    const zero = el("div", { className: "zero-plane" }, el("span", {}, "₹0"));
+    zero.style.setProperty("--h", px(0));
+    floor.append(zero);
+  }
+  f.weeks.forEach((w, i) => {
+    const bar = el("div", { className: `bar3d ${w.shortfall ?? "safe"}` }, el("i", { className: "f" }), el("i", { className: "s" }), el("i", { className: "t" }));
+    bar.style.setProperty("--h", px(w.lowest.likely));
+    bar.style.setProperty("--d", `${i * 0.12}s`);
+    const ghost = el("div", { className: "ghost" }); ghost.style.setProperty("--h", px(w.lowest.high));
+    const val = el("div", { className: "val" }, rupees(w.lowest.likely)); val.style.setProperty("--h", px(w.lowest.likely));
+    floor.append(el("div", { className: "col" }, ghost, bar, val, el("div", { className: "wk" }, `Week ${w.week}`)));
+  });
+  floor.append(plane);
+  const key = (c, t) => { const b = el("b"); b.style.background = c; return el("span", {}, b, t); };
+  return el("div", {}, el("div", { className: "chart3d", role: "img", ariaLabel: "Lowest Point of each week compared with the Safety Buffer; the same figures are in the table below." }, floor),
+    el("div", { className: "legend3d" }, key("#3fbf8f", "No Shortfall"), key("#f3a93b", "Possible Shortfall"), key("#ef6a5b", "Likely Shortfall"), el("span", {}, "Dashed outline: high figure")));
 }
 
 function renderAlerts() {
@@ -298,6 +339,20 @@ function actualView(v, actual, date) {
 }
 
 addEventListener("hashchange", route);
+
+// Cards lean gently towards the pointer (skipped for visitors who ask for reduced motion).
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let card = null;
+  addEventListener("pointermove", (e) => {
+    const next = e.target.closest?.("main section");
+    if (card && card !== next) { card.style.removeProperty("--rx"); card.style.removeProperty("--ry"); }
+    card = next;
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--rx", `${(((e.clientY - r.top) / r.height) - 0.5) * -4}deg`);
+    card.style.setProperty("--ry", `${(((e.clientX - r.left) / r.width) - 0.5) * 5}deg`);
+  }, { passive: true });
+}
 route();
 
 // On the public site, a visitor can end their visit, which deletes their shop from the server's memory.

@@ -41,7 +41,7 @@ ${error ? `<div class="error" role="alert">${error}</div>` : ""}
 <ul><li>Records you upload are kept in memory only, never saved to disk or a database.</li>
 <li>They are deleted after 30 minutes without use, when you log out, or when the site restarts.</li>
 <li>No bank or Aadhaar data is needed. Please upload made-up or test data unless you have the shop owner's permission.</li>
-<li>Forecast numbers are computed by code on this server; nothing is sent to an AI service unless you press &ldquo;Ask Claude&rdquo;.</li></ul></section></main></body></html>`;
+<li>Forecast numbers are computed by code on this server; nothing is sent to an AI service unless you press &ldquo;Ask Claude&rdquo; or write to the helper.</li></ul></section></main></body></html>`;
 
 /** This computer's own addresses on the local network (e.g. the Wi-Fi address a phone would use). */
 export const lanAddresses = (): string[] =>

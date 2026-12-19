@@ -35,7 +35,7 @@ h1{font-weight:800;font-size:clamp(96px,17vw,260px);line-height:.82;letter-spaci
 .card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.card dt{color:#aab4c4}.card dd{text-align:right}
 .card .st{color:#f2b134;font-weight:700}.card small{display:block;margin-top:12px;color:#8d97a8}
 .hint{position:absolute;right:5vw;top:50%;z-index:2;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#aab4c4;writing-mode:vertical-rl}
-.cream{background:#f4efe4;color:#151a24;padding:14vh 5vw}
+.explore{padding:12vh 5vw;perspective:1400px;background:linear-gradient(#0b1220,#0f1a30)}.explore h2{font-size:clamp(30px,4.5vw,54px);font-weight:800;letter-spacing:-.02em;margin-bottom:34px}.explore h2 em{font-family:"Instrument Serif",serif;font-weight:400;color:#f2b134}.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}.ex a{display:block;text-decoration:none;color:#eef1f6;padding:28px;border-radius:20px;background:rgba(20,31,54,.8);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 48px -20px #000;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;transition:transform .25s,border-color .2s}.ex a:hover,.ex a:focus-visible{border-color:#f2b134}.ex b{display:block;font-size:24px;margin:10px 0 8px}.ex span{color:#a3aec2;line-height:1.5}.ex i{font-style:normal;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#f2b134}.cream{background:#f4efe4;color:#151a24;padding:14vh 5vw}
 .cream h2{font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-.02em;max-width:800px;margin-bottom:50px}
 .cream h2 em{font-family:"Instrument Serif",serif;font-weight:400;color:#8a5a0b}
 .row{display:grid;grid-template-columns:120px 1fr;gap:30px;padding:30px 0;border-top:1px solid #d8cfbd}
@@ -58,12 +58,12 @@ footer{background:#0b1220;color:#8d97a8;padding:30px 5vw;font-size:14px;line-hei
   <div class="stage">
     <canvas id="c" aria-hidden="true"></canvas>
     <div class="shade"></div>
-    <nav><div class="logo">Cash<span>Sight</span></div><ul><li><a href="#how">How it works</a></li><li><a href="#how">For retailers</a></li><li><a href="#demo">Contact</a></li></ul></nav>
+    <nav><div class="logo">Cash<span>Sight</span></div><ul><li><a href="how-it-works.html">How it works</a></li><li><a href="demo.html">Live demo</a></li><li><a href="about.html">About</a></li></ul></nav>
     <div class="copy">
       <div class="big01">01 / FOUR-WEEK FORECAST</div>
       <h1>SEE<span class="sooner">the gap sooner.</span></h1>
       <p class="lede">CashSight shows a kirana owner, four weeks ahead, the week the cash may not cover the supplier bills, and which bill causes it.</p>
-      <a class="btn" id="demo" href="#how">See how it works</a>
+      <a class="btn" id="demo" href="demo.html">See a live forecast</a>
     </div>
     <div class="lines" aria-live="polite"><p class="on">Sales come in every day.</p><p>A big supplier bill is due on the 24th.</p><p>CashSight flagged it four weeks early.</p></div>
     <aside class="card" aria-label="Example alert, made up">
@@ -80,7 +80,11 @@ footer{background:#0b1220;color:#8d97a8;padding:30px 5vw;font-size:14px;line-hei
   <div class="row"><b>02</b><div><h3>Warns four weeks ahead, and says why</h3><p>A range for each week, not one guessed number. Likely and Possible Shortfalls name the bill behind them, in plain words.</p></div></div>
   <div class="row"><b>03</b><div><h3>Leaves the decision to you</h3><p>Try "what if I pay this supplier later?" before you act. CashSight forecasts; it never lends, moves money or changes your records.</p></div></div>
 </section>
-<footer>CashSight is a student prototype (ISP 2026, Group 5). The shop, supplier and dates shown are made up. A forecast is an estimate, not a promise. The hero film is a stand-in drawn by code; the class version is made with AI (Google Flow) and says so.</footer>
+<section class="explore" aria-label="Explore the site"><h2>Keep <em>exploring</em></h2><div class="ex">
+<a class="tilt3" href="how-it-works.html"><i>01</i><b>How it works</b><span>Six agents: code counts, Claude explains.</span></a>
+<a class="tilt3" href="demo.html"><i>02</i><b>Live demo</b><span>A real forecast in 3D, with three cash levels to compare.</span></a>
+<a class="tilt3" href="about.html"><i>03</i><b>About</b><span>The problem, who it is for, privacy, and what is still to prove.</span></a></div></section>
+<footer><div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="demo.html">Live demo</a><a href="about.html">About</a><a href="https://github.com/preets2-wq/finance-agent-project">Source on GitHub</a></div>CashSight is a student prototype (ISP 2026, Group 5). The shop, supplier and dates shown are made up. A forecast is an estimate, not a promise. The hero film is a stand-in drawn by code; the class version is made with AI (Google Flow) and says so.</footer>
 <script>
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -112,6 +116,17 @@ footer{background:#0b1220;color:#8d97a8;padding:30px 5vw;font-size:14px;line-hei
   // load the frames only after the page has appeared
   if (document.readyState === 'complete') setTimeout(load, 0); else addEventListener('load', () => setTimeout(load, 0));
 })();
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  let card = null;
+  addEventListener('pointermove', (e) => {
+    const next = e.target.closest?.('.tilt3');
+    if (card && card !== next) { card.style.removeProperty('--rx'); card.style.removeProperty('--ry'); }
+    card = next; if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--rx', `${(((e.clientY - r.top) / r.height) - 0.5) * -8}deg`);
+    card.style.setProperty('--ry', `${(((e.clientX - r.left) / r.width) - 0.5) * 10}deg`);
+  }, { passive: true });
+}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
 </script>
 </body></html>

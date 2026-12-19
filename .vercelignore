@@ -1,0 +1,8 @@
+src
+test
+shops
+scripts
+docs
+.claude
+.env
+.env.*

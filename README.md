@@ -95,6 +95,7 @@ To open it on a phone on the same Wi-Fi (demo only, see `docs/adr/0002`): in Pow
 ### Chat helper (off until a key is added)
 
 A floating "Ask the helper" button answers questions about the loaded shop and can run a forecast or a what-if through the same code as the dashboard; it cannot change anything (see `docs/adr/0004`). It stays off until Claude credentials exist: locally run `ant auth login` once; on Render add `ANTHROPIC_API_KEY` as an environment variable (never paste it into chat or Git). Limits: 30 messages per visit and `CHAT_DAILY_LIMIT` per day (default 300), because every message costs money. It has been tested only against a fake Claude.
+
 ### Landing page (`landing/`)
 
 A one-page cinematic introduction to CashSight, built with the Session 8 "3D websites" steps: scrolling plays a short film drawn on a canvas, with a lighter version for phones and a still picture for visitors who ask for reduced motion. It can also be installed as an app. Serve the folder (for example `python -m http.server 8766` inside `landing/`) and open `http://127.0.0.1:8766`; opened as a file, the install option does not appear. The picture and film are a stand-in drawn by code, not AI. To use a Google Flow film instead, replace `hero.jpg` and `hero.mp4`, keep Flow's AI watermark, and cut new frames into `frames/desktop` (24 a second) and `frames/phone` (12 a second, 480 px wide). The shop, supplier and dates shown are made up.

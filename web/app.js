@@ -302,6 +302,39 @@ route();
 
 // On the public site, a visitor can end their visit, which deletes their shop from the server's memory.
 call("GET", "/api/mode").then((mode) => {
-  if (!mode.public) return;
-  document.querySelector("header").append(el("form", { method: "post", action: "/logout" }, el("button", { type: "submit" }, "Log out and delete my data")));
+  if (mode.public) document.querySelector("header").append(el("form", { method: "post", action: "/logout" }, el("button", { type: "submit" }, "Log out and delete my data")));
+  addChat(mode.chat);
 }).catch(() => {});
+
+// The chat helper: it explains and runs read-only forecasts through the server; the page shows its words as plain text.
+function addChat(enabled) {
+  const turns = [];
+  const log = el("div", { className: "chat-log", role: "log", ariaLive: "polite" });
+  const add = (who, text) => log.append(el("p", { className: `chat-${who}` }, text));
+  const input = el("input", { type: "text", maxLength: 1000, placeholder: "Ask about CashSight or your forecast", ariaLabel: "Your message" });
+  const send = el("button", { type: "submit" }, "Send");
+  const ask = async (text) => {
+    if (!text.trim() || send.disabled) return;
+    add("you", text); turns.push({ role: "user", content: text }); input.value = ""; send.disabled = true;
+    const waiting = el("p", { className: "chat-bot muted" }, "Thinking…"); log.append(waiting);
+    try {
+      const r = await call("POST", "/api/chat", { messages: turns });
+      waiting.remove(); add("bot", r.reply); turns.push({ role: "assistant", content: r.reply });
+    } catch (err) {
+      waiting.remove(); turns.pop(); add("error", err.message);
+    }
+    send.disabled = false; log.scrollTop = log.scrollHeight; input.focus();
+  };
+  const suggestions = ["What does Likely Shortfall mean?", "How do I upload my records?", "Make a forecast with ₹45,000 cash in hand and a ₹5,000 buffer"]
+    .map((q) => el("button", { type: "button", className: "chat-chip", onclick: () => ask(q) }, q));
+  const panel = el("section", { className: "chat-panel", hidden: true },
+    el("h2", {}, "CashSight helper"),
+    el("p", { className: "muted" }, "It explains and runs read-only forecasts. It cannot change your data, and it is not financial advice."),
+    log, el("div", { className: "chat-chips" }, ...suggestions),
+    el("form", { onsubmit: (e) => { e.preventDefault(); ask(input.value); } }, input, send));
+  const toggle = el("button", { type: "button", className: "chat-toggle", onclick: () => { panel.hidden = !panel.hidden; if (!panel.hidden) input.focus(); } }, enabled ? "Ask the helper" : "Helper: not switched on yet");
+  toggle.disabled = !enabled;
+  if (!enabled) toggle.title = "The assistant is switched on once an Anthropic API key is added to the site.";
+  add("bot", "Hello! Ask me what a word means, how to upload your records, or to run a forecast on your shop.");
+  document.body.append(panel, toggle);
+}

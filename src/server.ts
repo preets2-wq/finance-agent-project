@@ -113,7 +113,8 @@ export function createAppServer(session: Session = newSession(), extraHosts: str
         if (!visitorSession) return req.method === "GET" && !url.pathname.startsWith("/api/") ? redirect("/login") : send(401, { error: "Please log in again." });
         current = visitorSession;
       }
-      if (req.method === "GET" && url.pathname === "/api/mode") return send(200, { public: Boolean(pub) });
+      if (req.method === "GET" && url.pathname === "/api/mode") // The public site shows the assistant only once an Anthropic API key has been added there; locally it uses ant auth login.
+      return send(200, { public: Boolean(pub), chat: pub ? Boolean(process.env.ANTHROPIC_API_KEY) : true });
       const page = req.method === "GET" ? PAGES[url.pathname] : undefined;
       if (page) {
         res.writeHead(200, { "content-type": page.type, "cache-control": "no-store", ...safe });

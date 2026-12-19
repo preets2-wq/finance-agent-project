@@ -146,3 +146,41 @@ test("the local server is unchanged: no login, and the same Session for every re
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test("public site: the chat route needs a login, and the assistant shows as switched on only once an API key is set", async () => {
+  const saved = process.env.ANTHROPIC_API_KEY;
+  try {
+    delete process.env.ANTHROPIC_API_KEY;
+    await withPublicServer(async (base) => {
+      const post = () => fetch(`${base}/api/chat`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }) });
+      assert.equal((await post()).status, 401); // not logged in: no assistant messages, no spend
+      const cookie = cookieOf(await login(base));
+      assert.equal(((await (await api(base, cookie, "GET", "/api/mode")).json()) as any).chat, false); // no key: button shows as off
+      process.env.ANTHROPIC_API_KEY = "sk-test-not-real";
+      assert.equal(((await (await api(base, cookie, "GET", "/api/mode")).json()) as any).chat, true);
+    });
+  } finally {
+    if (saved === undefined) delete process.env.ANTHROPIC_API_KEY;
+    else process.env.ANTHROPIC_API_KEY = saved;
+  }
+});
+
+test("local server: with no key or sign-in the assistant answers 503 'not switched on', never a crash", async () => {
+  const saved = [process.env.ANTHROPIC_API_KEY, process.env.ANTHROPIC_AUTH_TOKEN];
+  delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.ANTHROPIC_AUTH_TOKEN;
+  const server = createAppServer();
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    const res = await fetch(`${base}/api/chat`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }) });
+    assert.ok([503, 502].includes(res.status), `status ${res.status}`);
+    const body = (await res.json()) as any;
+    assert.equal(typeof body.error, "string");
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve) => server.close(resolve));
+    if (saved[0] !== undefined) process.env.ANTHROPIC_API_KEY = saved[0];
+    if (saved[1] !== undefined) process.env.ANTHROPIC_AUTH_TOKEN = saved[1];
+  }
+});

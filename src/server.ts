@@ -16,10 +16,15 @@ class BodyError extends Error {
   }
 }
 
-/** The dashboard's own files, served from a fixed list so a request can never choose which file is read. */
+/** The dashboard's own files (each page address serves the same shell, which draws the page named in the address), served from a fixed list so a request can never choose which file is read. */
 const WEB_DIR = join(import.meta.dirname, "..", "web");
 const PAGES: Record<string, { file: string; type: string }> = {
   "/": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/upload": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/forecast": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/alerts": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/scenarios": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/actual": { file: "index.html", type: "text/html; charset=utf-8" },
   "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
   "/style.css": { file: "style.css", type: "text/css; charset=utf-8" },
 };

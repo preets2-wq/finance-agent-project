@@ -190,6 +190,12 @@ test("the server serves the dashboard shell and only its own files", async () =>
     assert.match(await home.text(), /CashSight/);
     assert.equal((await fetch(`${base}/app.js`)).status, 200);
     assert.equal((await fetch(`${base}/style.css`)).status, 200);
+    for (const page of ["upload", "forecast", "alerts", "scenarios", "actual"]) { // each dashboard page has its own address
+      const r = await fetch(`${base}/${page}`);
+      assert.equal(r.status, 200, page);
+      assert.match(await r.text(), /app\.js/);
+    }
+    assert.equal((await fetch(`${base}/nothing-here`)).status, 404);
     assert.equal((await fetch(`${base}/package.json`)).status, 404);
     assert.equal((await fetch(`${base}/..%2fpackage.json`)).status, 404);
   } finally {

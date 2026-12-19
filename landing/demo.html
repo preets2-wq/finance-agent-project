@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live demo | CashSight</title><meta name="description" content="A 3D look at a real CashSight forecast on a made-up shop, with three cash-in-hand levels to compare."><meta name="theme-color" content="#0b1220">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css"></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><a class="logo" href="index.html"><span class="orb" aria-hidden="true"><i><b></b><b></b><b></b></i></span>Cash<span class="s">Sight</span></a><nav class="site" aria-label="Pages"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="demo.html" aria-current="page">Live demo</a><a href="about.html">About</a></nav></header>
+<main id="main">
+<p class="eyebrow">Live demo</p>
+<h1>See the gap <em>four weeks ahead.</em></h1>
+<p class="lede">This is a real forecast from CashSight's own code, run on a made-up shop. Pick how much cash the owner has today and watch each week's Lowest Point move against the Safety Buffer.</p>
+<div class="card tilt" style="margin-top:34px"><h3>Shree Ganesh Kirana (made up), forecast made on 4 Jan 2027, Safety Buffer ₹8,000</h3>
+<div class="seg" role="group" aria-label="Cash in hand today" id="seg"></div>
+<div class="stats" id="stats"></div>
+<div class="chart3d" role="img" aria-label="Lowest Point of each of the next four weeks compared with the Safety Buffer. The same figures are in the table below." id="chart"></div>
+<div class="legend3d"><span><b style="background:#3fbf8f"></b>No Shortfall</span><span><b style="background:#f3a93b"></b>Possible Shortfall</span><span><b style="background:#ef6a5b"></b>Likely Shortfall</span><span>Dashed outline: high figure</span></div>
+<div class="table-wrap"><table><thead><tr><th>Week</th><th>Dates</th><th>Lowest Point (low / likely / high)</th><th>Biggest payment</th><th>Shortfall</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note">Made-up shop and dates. The figures come from CashSight's forecasting code, run on its sample shop; this page only draws them. A forecast is an estimate, not a promise.</p></div>
+<p style="margin-top:30px"><a class="btn" data-app href="#">Open the dashboard</a><a class="btn alt" href="how-it-works.html">How it is calculated</a></p>
+<script>
+const DATA = [{"cash": 20000, "buffer": 8000, "madeOn": "2027-01-04", "weeks": [{"w": 1, "start": "2027-01-04", "end": "2027-01-10", "low": -11674, "likely": -10359, "high": -9452, "sf": "likely", "top": [["Shop rent", 25000, "2027-01-05"]]}, {"w": 2, "start": "2027-01-11", "end": "2027-01-17", "low": -5810, "likely": 966, "high": 5410, "sf": "likely", "top": [["Shah Traders", 20270, "2027-01-14"]]}, {"w": 3, "start": "2027-01-18", "end": "2027-01-24", "low": -41517, "likely": -31019, "high": -21705, "sf": "likely", "top": [["Shah Traders", 55000, "2027-01-20"]]}, {"w": 4, "start": "2027-01-25", "end": "2027-01-31", "low": -28862, "likely": -15056, "high": -2814, "sf": "likely", "top": [["Patel Distributors", 19395, "2027-01-25"]]}]}, {"cash": 45000, "buffer": 8000, "madeOn": "2027-01-04", "weeks": [{"w": 1, "start": "2027-01-04", "end": "2027-01-10", "low": 13326, "likely": 14641, "high": 15548, "sf": null, "top": [["Shop rent", 25000, "2027-01-05"]]}, {"w": 2, "start": "2027-01-11", "end": "2027-01-17", "low": 19190, "likely": 25966, "high": 30410, "sf": null, "top": [["Shah Traders", 20270, "2027-01-14"]]}, {"w": 3, "start": "2027-01-18", "end": "2027-01-24", "low": -16517, "likely": -6019, "high": 3295, "sf": "likely", "top": [["Shah Traders", 55000, "2027-01-20"]]}, {"w": 4, "start": "2027-01-25", "end": "2027-01-31", "low": -3862, "likely": 9944, "high": 22186, "sf": "possible", "top": [["Patel Distributors", 19395, "2027-01-25"]]}]}, {"cash": 90000, "buffer": 8000, "madeOn": "2027-01-04", "weeks": [{"w": 1, "start": "2027-01-04", "end": "2027-01-10", "low": 58326, "likely": 59641, "high": 60548, "sf": null, "top": [["Shop rent", 25000, "2027-01-05"]]}, {"w": 2, "start": "2027-01-11", "end": "2027-01-17", "low": 64190, "likely": 70966, "high": 75410, "sf": null, "top": [["Shah Traders", 20270, "2027-01-14"]]}, {"w": 3, "start": "2027-01-18", "end": "2027-01-24", "low": 28483, "likely": 38981, "high": 48295, "sf": null, "top": [["Shah Traders", 55000, "2027-01-20"]]}, {"w": 4, "start": "2027-01-25", "end": "2027-01-31", "low": 41138, "likely": 54944, "high": 67186, "sf": null, "top": [["Patel Distributors", 19395, "2027-01-25"]]}]}];
+const inr = (n) => (n < 0 ? "-" : "") + "₹" + Math.abs(n).toLocaleString("en-IN");
+const NAMES = { likely: "Likely Shortfall", possible: "Possible Shortfall" };
+const seg = document.getElementById("seg"), chart = document.getElementById("chart"), rows = document.getElementById("rows"), stats = document.getElementById("stats");
+const mk = (t, c, h) => { const n = document.createElement(t); if (c) n.className = c; if (h !== undefined) n.textContent = h; return n; };
+function draw(d, first) {
+  const top = Math.max(1, d.buffer, ...d.weeks.map((w) => w.high));
+  const bottom = Math.min(0, ...d.weeks.map((w) => w.likely)) * 1.15;
+  const px = (n) => Math.round(((n - bottom) / (top - bottom)) * 200) + 6 + "px";
+  const floor = mk("div", "floor3d"); floor.append(mk("div", "ground"));
+  if (bottom < 0) { const z = mk("div", "plane zero"); z.style.setProperty("--h", px(0)); z.append(mk("span", "", "₹0")); floor.append(z); }
+  d.weeks.forEach((w) => {
+    const col = mk("div", "col"), ghost = mk("div", "ghost"), bar = mk("div", "bar3d " + (w.sf ?? "safe")), val = mk("div", "val", inr(w.likely));
+    ["f", "s", "t"].forEach((c) => bar.append(mk("i", c)));
+    ghost.style.setProperty("--h", px(w.high)); bar.style.setProperty("--h", px(w.likely)); val.style.setProperty("--h", px(w.likely));
+    col.append(ghost, bar, val, mk("div", "wk", "Week " + w.w)); floor.append(col);
+  });
+  const buf = mk("div", "plane buf"); buf.style.setProperty("--h", px(d.buffer)); buf.append(mk("span", "", "Safety Buffer " + inr(d.buffer))); floor.append(buf);
+  chart.replaceChildren(floor);
+  const low = d.weeks.reduce((a, w) => (w.likely < a.likely ? w : a)), bad = d.weeks.filter((w) => w.sf).length;
+  const stat = (l, v, k = "") => { const s = mk("div", "stat " + k); s.append(mk("small", "", l), mk("strong", "", v)); return s; };
+  stats.replaceChildren(stat("Cash in hand today", inr(d.cash)), stat("Safety Buffer", inr(d.buffer)), stat("Lowest Point (Week " + low.w + ")", inr(low.likely), low.likely < d.buffer ? "bad" : "good"), stat("Weeks with a Shortfall", bad + " of 4", bad ? "bad" : "good"));
+  rows.replaceChildren(...d.weeks.map((w) => { const tr = mk("tr"); [`Week ${w.w}`, `${w.start} to ${w.end}`, `${inr(w.low)} / ${inr(w.likely)} / ${inr(w.high)}`, `${inr(w.top[0][1])} ${w.top[0][0]}`, NAMES[w.sf] ?? "None"].forEach((c) => tr.append(mk("td", "", c))); return tr; }));
+}
+let current = 0;
+DATA.forEach((d, i) => { const b = mk("button", "", "Cash " + inr(d.cash)); b.type = "button"; b.setAttribute("aria-pressed", i === 0); b.onclick = () => { current = i; [...seg.children].forEach((x, j) => x.setAttribute("aria-pressed", j === i)); draw(d); }; seg.append(b); });
+draw(DATA[0]);
+</script>
+</main>
+<footer class="site"><nav aria-label="Footer"><a href="index.html">Home</a><a href="how-it-works.html">How it works</a><a href="demo.html">Live demo</a><a href="about.html">About</a><a href="https://github.com/preets2-wq/finance-agent-project">Source on GitHub</a></nav>
+CashSight is a student prototype (ISP 2026, Group 5). The shops, suppliers and dates on this site are made up. A forecast is an estimate, not a promise, and CashSight does not give loans or financial advice.</footer>
+<script src="site.js"></script></body></html>

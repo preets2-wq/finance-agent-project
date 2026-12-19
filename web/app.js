@@ -49,14 +49,14 @@ function renderNav(current) {
   const nav = document.getElementById("nav");
   nav.replaceChildren(...PAGES.map((p) => {
     if (!p.render) return el("span", { title: "Coming in the next step" }, p.label);
-    const a = el("a", { href: `#${p.id}` }, p.label);
+    const a = el("a", { href: `/${p.id}` }, p.label);
     if (p.id === current) a.setAttribute("aria-current", "page");
     return a;
   }));
 }
 
 async function route() {
-  const id = location.hash.slice(1) || "upload";
+  const id = location.pathname.replace(/^\//, "") || "upload";
   const page = PAGES.find((p) => p.id === id && p.render) ?? PAGES[0];
   renderNav(page.id);
   await refreshShop();
@@ -130,7 +130,7 @@ function table(head, rows) {
 
 function needShop(root) {
   if (shop.loaded) return false;
-  root.append(el("p", { className: "notice" }, "No shop is loaded yet. ", el("a", { href: "#upload" }, "Load the sample shop or upload records"), " first."));
+  root.append(el("p", { className: "notice" }, "No shop is loaded yet. ", el("a", { href: "/upload" }, "Load the sample shop or upload records"), " first."));
   return true;
 }
 
@@ -216,7 +216,7 @@ function renderAlerts() {
   const root = el("div");
   if (needShop(root)) return root;
   if (!lastForecast) {
-    root.append(el("p", { className: "notice" }, "Make a Forecast first: ", el("a", { href: "#forecast" }, "go to Forecast"), "."));
+    root.append(el("p", { className: "notice" }, "Make a Forecast first: ", el("a", { href: "/forecast" }, "go to Forecast"), "."));
     return root;
   }
   const f = lastForecast;
@@ -325,7 +325,7 @@ function renderActual() {
     el("p", { className: "muted" }, "Tell CashSight the cash you really have on a later day. It checks that against the Range an earlier Forecast gave for that day, then makes a fresh Forecast from it."),
     ...field("Date", today, "after the day of an earlier Forecast"), ...field("Cash in hand that day (₹)", cash), ...field("Safety Buffer (₹)", buffer),
     el("p", {}, el("button", { type: "submit" }, "Check")))), out);
-  if (shop.forecastsThisSession === 0) out.append(el("p", { className: "notice" }, "No Forecast has been made yet in this session. ", el("a", { href: "#forecast" }, "Make one first"), ", then come back on a later date."));
+  if (shop.forecastsThisSession === 0) out.append(el("p", { className: "notice" }, "No Forecast has been made yet in this session. ", el("a", { href: "/forecast" }, "Make one first"), ", then come back on a later date."));
   return root;
 }
 
@@ -338,7 +338,18 @@ function actualView(v, actual, date) {
     el("p", { className: "muted" }, "A fresh Forecast was also made from your figure."));
 }
 
-addEventListener("hashchange", route);
+// Each page has its own address (/upload, /forecast, ...). Clicking a link changes the address without reloading, so a Forecast is kept between pages.
+addEventListener("popstate", route);
+addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[href^='/']");
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.target) return;
+  const id = a.getAttribute("href").slice(1);
+  if (!PAGES.some((p) => p.id === id)) return;
+  e.preventDefault();
+  if (location.pathname !== a.getAttribute("href")) history.pushState({}, "", a.getAttribute("href"));
+  route();
+  scrollTo(0, 0);
+});
 
 // Cards lean gently towards the pointer (skipped for visitors who ask for reduced motion).
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {

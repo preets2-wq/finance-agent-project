@@ -32,6 +32,9 @@ test("public site: nothing but the login page and the health check is reachable 
     assert.equal(home.status, 302);
     assert.equal(home.headers.get("location"), "/login");
     assert.equal((await fetch(`${base}/api/shop`)).status, 401);
+    const forecast = await fetch(`${base}/forecast`, { redirect: "manual" }); // the other dashboard pages need a login too
+    assert.equal(forecast.status, 302);
+    assert.equal(forecast.headers.get("location"), "/login");
     assert.equal((await fetch(`${base}/app.js`, { redirect: "manual" })).status, 302);
     assert.equal((await fetch(`${base}/healthz`)).status, 200);
     const css = await fetch(`${base}/style.css`);

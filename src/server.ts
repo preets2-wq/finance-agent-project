@@ -53,7 +53,9 @@ export const lanAddresses = (): string[] =>
  * Any other Host name is still refused, which keeps the DNS-rebinding protection.
  */
 export function createAppServer(session: Session = newSession(), extraHosts: string[] = [], pub?: PublicOptions): Server {
-  const allowedHosts = new Set(["localhost", "127.0.0.1", ...extraHosts]);
+  const vercelHosts = [process.env.VERCEL_URL, process.env.VERCEL_PROJECT_PRODUCTION_URL, ...(process.env.ALLOWED_HOSTS ?? "").split(",")]
+    .map((host) => host.trim()).filter(Boolean);
+  const allowedHosts = new Set(["localhost", "127.0.0.1", ...extraHosts, ...vercelHosts]);
   const store = pub ? (pub.store ?? new SessionStore()) : undefined;
   const limiter = pub ? (pub.limiter ?? new LoginLimiter()) : undefined;
   return createServer(async (req, res) => {

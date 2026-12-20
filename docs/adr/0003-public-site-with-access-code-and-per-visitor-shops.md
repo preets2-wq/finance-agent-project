@@ -15,3 +15,5 @@ This deliberately goes against two Stage 1 decisions: "no login" and "one shop a
 - A free host that sleeps or restarts drops every visitor's shop; that is expected.
 - Anyone with the access code can use the site, so it is not a substitute for real accounts.
 - Uploading real retailers' records to a public site still needs the owner's permission and a privacy notice reviewed against the DPDP Rules before launch. The login page says so.
+
+- Amendment (Dec 2026): `/healthz` answers on any Host. Render's health check reaches the service by its private address, so refusing it left every deploy unhealthy and the site never went live. The reply is `{"ok":true}` and holds no data; every other address still refuses an unknown Host.

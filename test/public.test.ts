@@ -124,15 +124,15 @@ test("public site: when it is full, new logins are told to wait; a finished visi
 });
 
 test("public site: answers only to its own host names; any other Host is refused", async () => {
-  const statusFor = (port: number, host: string) =>
+  const statusFor = (port: number, host: string, path = "/healthz") =>
     new Promise<number>((resolve, reject) => {
-      const req = request({ host: "127.0.0.1", port, path: "/healthz", headers: { host } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); });
+      const req = request({ host: "127.0.0.1", port, path, headers: { host } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); });
       req.on("error", reject);
       req.end();
     });
   await withPublicServer(async (_base, port) => {
     assert.equal(await statusFor(port, "cashsight.onrender.com"), 200);
-    assert.equal(await statusFor(port, "evil.example.com"), 403);
+    assert.equal(await statusFor(port, "evil.example.com", "/login"), 403); // only /healthz is exempt (see the next test)
   }, new SessionStore(), new LoginLimiter(), ["cashsight.onrender.com"]);
 });
 
@@ -186,4 +186,15 @@ test("local server: with no key or sign-in the assistant answers 503 'not switch
     if (saved[0] !== undefined) process.env.ANTHROPIC_API_KEY = saved[0];
     if (saved[1] !== undefined) process.env.ANTHROPIC_AUTH_TOKEN = saved[1];
   }
+});
+
+test("public site: the health check answers on any address, but nothing else does", async () => {
+  await withPublicServer(async (_base, port) => {
+    const get = (path: string, host: string) => new Promise<number>((resolve, reject) => {
+      request({ host: "127.0.0.1", port, path, headers: { host } }, (res) => { res.resume(); resolve(res.statusCode ?? 0); }).on("error", reject).end();
+    });
+    assert.equal(await get("/healthz", "10.20.30.40:10000"), 200); // Render calls the service by its private address
+    assert.equal(await get("/login", "10.20.30.40:10000"), 403); // every other page still refuses an unknown address
+    assert.equal(await get("/api/shop", "evil.example"), 403);
+  });
 });

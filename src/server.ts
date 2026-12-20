@@ -84,8 +84,10 @@ export function createAppServer(session: Session = newSession(), extraHosts: str
     };
     try {
       // Refuse requests addressed to another name (DNS rebinding); we answer only to the allowed hosts.
+      // /healthz is exempt: Render's health check calls the service by its private address, and the reply holds no data.
       const host = (req.headers.host ?? "").replace(/:\d+$/, "");
-      if (!allowedHosts.has(host)) return send(403, { error: "Only local access is allowed." });
+      const healthCheck = req.method === "GET" && (req.url ?? "").split("?")[0] === "/healthz";
+      if (!healthCheck && !allowedHosts.has(host)) return send(403, { error: "Only local access is allowed." });
 
       const url = new URL(req.url ?? "/", "http://localhost");
       let current = session;

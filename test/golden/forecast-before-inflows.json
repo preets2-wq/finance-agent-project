@@ -1,0 +1,1403 @@
+{
+ "plain": {
+  "madeOn": "2027-01-04",
+  "openingCashPosition": 45000,
+  "safetyBuffer": 5000,
+  "weeks": [
+   {
+    "week": 1,
+    "start": "2027-01-04",
+    "end": "2027-01-10",
+    "closing": {
+     "low": 32304,
+     "likely": 36631,
+     "high": 40531
+    },
+    "lowest": {
+     "low": 13326,
+     "likely": 14641,
+     "high": 15548
+    },
+    "shortfall": null,
+    "shortBy": 0,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-05",
+      "amount": 25000,
+      "label": "Shop rent"
+     },
+     {
+      "date": "2027-01-04",
+      "amount": 20470,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-08",
+      "amount": 9720,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-07",
+      "amount": 8000,
+      "label": "Loan EMI"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 4000,
+      "label": "Electricity"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 2,
+    "start": "2027-01-11",
+    "end": "2027-01-17",
+    "closing": {
+     "low": 39079,
+     "likely": 47733,
+     "high": 55532
+    },
+    "lowest": {
+     "low": 19190,
+     "likely": 25966,
+     "high": 30410
+    },
+    "shortfall": null,
+    "shortBy": 0,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-14",
+      "amount": 20270,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-11",
+      "amount": 18410,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-15",
+      "amount": 9040,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-17",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 3,
+    "start": "2027-01-18",
+    "end": "2027-01-24",
+    "closing": {
+     "low": 8613,
+     "likely": 21594,
+     "high": 33293
+    },
+    "lowest": {
+     "low": -16517,
+     "likely": -6019,
+     "high": 3295
+    },
+    "shortfall": "likely",
+    "shortBy": 11019,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-20",
+      "amount": 55000,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-18",
+      "amount": 20230,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-22",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-24",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 4,
+    "start": "2027-01-25",
+    "end": "2027-01-31",
+    "closing": {
+     "low": 33983,
+     "likely": 51290,
+     "high": 66888
+    },
+    "lowest": {
+     "low": -3862,
+     "likely": 9944,
+     "high": 22186
+    },
+    "shortfall": "possible",
+    "shortBy": 8862,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-25",
+      "amount": 19395,
+      "label": "Patel Distributors",
+      "expected": true
+     },
+     {
+      "date": "2027-01-29",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-31",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   }
+  ],
+  "days": [
+   {
+    "date": "2027-01-04",
+    "low": 31450,
+    "likely": 32275,
+    "high": 32819
+   },
+   {
+    "date": "2027-01-05",
+    "low": 13326,
+    "likely": 14641,
+    "high": 15548
+   },
+   {
+    "date": "2027-01-06",
+    "low": 19164,
+    "likely": 21008,
+    "high": 22523
+   },
+   {
+    "date": "2027-01-07",
+    "low": 17556,
+    "likely": 20006,
+    "high": 22465
+   },
+   {
+    "date": "2027-01-08",
+    "low": 16415,
+    "likely": 19570,
+    "high": 22419
+   },
+   {
+    "date": "2027-01-09",
+    "low": 27575,
+    "likely": 31099,
+    "high": 34360
+   },
+   {
+    "date": "2027-01-10",
+    "low": 32304,
+    "likely": 36631,
+    "high": 40531
+   },
+   {
+    "date": "2027-01-11",
+    "low": 20814,
+    "likely": 25966,
+    "high": 30410
+   },
+   {
+    "date": "2027-01-12",
+    "low": 27691,
+    "likely": 33332,
+    "high": 38139
+   },
+   {
+    "date": "2027-01-13",
+    "low": 33528,
+    "likely": 39699,
+    "high": 45114
+   },
+   {
+    "date": "2027-01-14",
+    "low": 19650,
+    "likely": 26427,
+    "high": 32786
+   },
+   {
+    "date": "2027-01-15",
+    "low": 19190,
+    "likely": 26671,
+    "high": 33420
+   },
+   {
+    "date": "2027-01-16",
+    "low": 30350,
+    "likely": 38200,
+    "high": 45361
+   },
+   {
+    "date": "2027-01-17",
+    "low": 39079,
+    "likely": 47733,
+    "high": 55532
+   },
+   {
+    "date": "2027-01-18",
+    "low": 25769,
+    "likely": 35248,
+    "high": 43591
+   },
+   {
+    "date": "2027-01-19",
+    "low": 32645,
+    "likely": 42614,
+    "high": 51320
+   },
+   {
+    "date": "2027-01-20",
+    "low": -16517,
+    "likely": -6019,
+    "high": 3295
+   },
+   {
+    "date": "2027-01-21",
+    "low": -10126,
+    "likely": 979,
+    "high": 11236
+   },
+   {
+    "date": "2027-01-22",
+    "low": -11276,
+    "likely": 533,
+    "high": 11181
+   },
+   {
+    "date": "2027-01-23",
+    "low": -116,
+    "likely": 12062,
+    "high": 23122
+   },
+   {
+    "date": "2027-01-24",
+    "low": 8613,
+    "likely": 21594,
+    "high": 33293
+   },
+   {
+    "date": "2027-01-25",
+    "low": -3862,
+    "likely": 9944,
+    "high": 22186
+   },
+   {
+    "date": "2027-01-26",
+    "low": 3015,
+    "likely": 17310,
+    "high": 29916
+   },
+   {
+    "date": "2027-01-27",
+    "low": 8852,
+    "likely": 23677,
+    "high": 36891
+   },
+   {
+    "date": "2027-01-28",
+    "low": 15244,
+    "likely": 30675,
+    "high": 44832
+   },
+   {
+    "date": "2027-01-29",
+    "low": 14093,
+    "likely": 30229,
+    "high": 44777
+   },
+   {
+    "date": "2027-01-30",
+    "low": 25254,
+    "likely": 41758,
+    "high": 56718
+   },
+   {
+    "date": "2027-01-31",
+    "low": 33983,
+    "likely": 51290,
+    "high": 66888
+   }
+  ],
+  "notes": [
+   "Festivals and seasons are not taken into account.",
+   "Expected Purchases on credit are estimated from your last 8 weeks of buying."
+  ]
+ },
+ "lowCash": {
+  "madeOn": "2027-01-04",
+  "openingCashPosition": 8000,
+  "safetyBuffer": 5000,
+  "weeks": [
+   {
+    "week": 1,
+    "start": "2027-01-04",
+    "end": "2027-01-10",
+    "closing": {
+     "low": -4696,
+     "likely": -369,
+     "high": 3531
+    },
+    "lowest": {
+     "low": -23674,
+     "likely": -22359,
+     "high": -21452
+    },
+    "shortfall": "likely",
+    "shortBy": 27359,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-05",
+      "amount": 25000,
+      "label": "Shop rent"
+     },
+     {
+      "date": "2027-01-04",
+      "amount": 20470,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-08",
+      "amount": 9720,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-07",
+      "amount": 8000,
+      "label": "Loan EMI"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 4000,
+      "label": "Electricity"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 2,
+    "start": "2027-01-11",
+    "end": "2027-01-17",
+    "closing": {
+     "low": 2079,
+     "likely": 10732,
+     "high": 18532
+    },
+    "lowest": {
+     "low": -17810,
+     "likely": -11034,
+     "high": -6590
+    },
+    "shortfall": "likely",
+    "shortBy": 16034,
+    "carriedOver": true,
+    "outflows": [
+     {
+      "date": "2027-01-14",
+      "amount": 20270,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-11",
+      "amount": 18410,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-15",
+      "amount": 9040,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-17",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 3,
+    "start": "2027-01-18",
+    "end": "2027-01-24",
+    "closing": {
+     "low": -28387,
+     "likely": -15406,
+     "high": -3707
+    },
+    "lowest": {
+     "low": -53517,
+     "likely": -43019,
+     "high": -33705
+    },
+    "shortfall": "likely",
+    "shortBy": 48019,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-20",
+      "amount": 55000,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-18",
+      "amount": 20230,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-22",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-24",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 4,
+    "start": "2027-01-25",
+    "end": "2027-01-31",
+    "closing": {
+     "low": -3017,
+     "likely": 14290,
+     "high": 29888
+    },
+    "lowest": {
+     "low": -40862,
+     "likely": -27056,
+     "high": -14814
+    },
+    "shortfall": "likely",
+    "shortBy": 32056,
+    "carriedOver": true,
+    "outflows": [
+     {
+      "date": "2027-01-25",
+      "amount": 19395,
+      "label": "Patel Distributors",
+      "expected": true
+     },
+     {
+      "date": "2027-01-29",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-31",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   }
+  ],
+  "days": [
+   {
+    "date": "2027-01-04",
+    "low": -5550,
+    "likely": -4725,
+    "high": -4181
+   },
+   {
+    "date": "2027-01-05",
+    "low": -23674,
+    "likely": -22359,
+    "high": -21452
+   },
+   {
+    "date": "2027-01-06",
+    "low": -17836,
+    "likely": -15992,
+    "high": -14477
+   },
+   {
+    "date": "2027-01-07",
+    "low": -19444,
+    "likely": -16994,
+    "high": -14535
+   },
+   {
+    "date": "2027-01-08",
+    "low": -20585,
+    "likely": -17430,
+    "high": -14581
+   },
+   {
+    "date": "2027-01-09",
+    "low": -9425,
+    "likely": -5901,
+    "high": -2640
+   },
+   {
+    "date": "2027-01-10",
+    "low": -4696,
+    "likely": -369,
+    "high": 3531
+   },
+   {
+    "date": "2027-01-11",
+    "low": -16186,
+    "likely": -11034,
+    "high": -6590
+   },
+   {
+    "date": "2027-01-12",
+    "low": -9309,
+    "likely": -3668,
+    "high": 1139
+   },
+   {
+    "date": "2027-01-13",
+    "low": -3472,
+    "likely": 2699,
+    "high": 8114
+   },
+   {
+    "date": "2027-01-14",
+    "low": -17350,
+    "likely": -10573,
+    "high": -4214
+   },
+   {
+    "date": "2027-01-15",
+    "low": -17810,
+    "likely": -10329,
+    "high": -3580
+   },
+   {
+    "date": "2027-01-16",
+    "low": -6650,
+    "likely": 1200,
+    "high": 8361
+   },
+   {
+    "date": "2027-01-17",
+    "low": 2079,
+    "likely": 10732,
+    "high": 18532
+   },
+   {
+    "date": "2027-01-18",
+    "low": -11231,
+    "likely": -1752,
+    "high": 6591
+   },
+   {
+    "date": "2027-01-19",
+    "low": -4355,
+    "likely": 5614,
+    "high": 14320
+   },
+   {
+    "date": "2027-01-20",
+    "low": -53517,
+    "likely": -43019,
+    "high": -33705
+   },
+   {
+    "date": "2027-01-21",
+    "low": -47126,
+    "likely": -36021,
+    "high": -25764
+   },
+   {
+    "date": "2027-01-22",
+    "low": -48276,
+    "likely": -36467,
+    "high": -25819
+   },
+   {
+    "date": "2027-01-23",
+    "low": -37116,
+    "likely": -24938,
+    "high": -13878
+   },
+   {
+    "date": "2027-01-24",
+    "low": -28387,
+    "likely": -15406,
+    "high": -3707
+   },
+   {
+    "date": "2027-01-25",
+    "low": -40862,
+    "likely": -27056,
+    "high": -14814
+   },
+   {
+    "date": "2027-01-26",
+    "low": -33985,
+    "likely": -19690,
+    "high": -7084
+   },
+   {
+    "date": "2027-01-27",
+    "low": -28148,
+    "likely": -13323,
+    "high": -109
+   },
+   {
+    "date": "2027-01-28",
+    "low": -21756,
+    "likely": -6325,
+    "high": 7832
+   },
+   {
+    "date": "2027-01-29",
+    "low": -22907,
+    "likely": -6771,
+    "high": 7777
+   },
+   {
+    "date": "2027-01-30",
+    "low": -11746,
+    "likely": 4758,
+    "high": 19718
+   },
+   {
+    "date": "2027-01-31",
+    "low": -3017,
+    "likely": 14290,
+    "high": 29888
+   }
+  ],
+  "notes": [
+   "Festivals and seasons are not taken into account.",
+   "Expected Purchases on credit are estimated from your last 8 weeks of buying."
+  ]
+ },
+ "buy": {
+  "madeOn": "2027-01-04",
+  "openingCashPosition": 45000,
+  "safetyBuffer": 5000,
+  "weeks": [
+   {
+    "week": 1,
+    "start": "2027-01-04",
+    "end": "2027-01-10",
+    "closing": {
+     "low": 32304,
+     "likely": 36631,
+     "high": 40531
+    },
+    "lowest": {
+     "low": 13326,
+     "likely": 14641,
+     "high": 15548
+    },
+    "shortfall": null,
+    "shortBy": 0,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-05",
+      "amount": 25000,
+      "label": "Shop rent"
+     },
+     {
+      "date": "2027-01-04",
+      "amount": 20470,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-08",
+      "amount": 9720,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-07",
+      "amount": 8000,
+      "label": "Loan EMI"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 4000,
+      "label": "Electricity"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 2,
+    "start": "2027-01-11",
+    "end": "2027-01-17",
+    "closing": {
+     "low": 9079,
+     "likely": 17732,
+     "high": 25532
+    },
+    "lowest": {
+     "low": -10810,
+     "likely": -3573,
+     "high": 2786
+    },
+    "shortfall": "likely",
+    "shortBy": 8573,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-12",
+      "amount": 30000,
+      "label": "your extra stock order"
+     },
+     {
+      "date": "2027-01-14",
+      "amount": 20270,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-11",
+      "amount": 18410,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-15",
+      "amount": 9040,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-17",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 3,
+    "start": "2027-01-18",
+    "end": "2027-01-24",
+    "closing": {
+     "low": -21387,
+     "likely": -8406,
+     "high": 3293
+    },
+    "lowest": {
+     "low": -46517,
+     "likely": -36019,
+     "high": -26705
+    },
+    "shortfall": "likely",
+    "shortBy": 41019,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-20",
+      "amount": 55000,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-18",
+      "amount": 20230,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-22",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-24",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 4,
+    "start": "2027-01-25",
+    "end": "2027-01-31",
+    "closing": {
+     "low": 3983,
+     "likely": 21290,
+     "high": 36888
+    },
+    "lowest": {
+     "low": -33862,
+     "likely": -20056,
+     "high": -7814
+    },
+    "shortfall": "likely",
+    "shortBy": 25056,
+    "carriedOver": true,
+    "outflows": [
+     {
+      "date": "2027-01-25",
+      "amount": 19395,
+      "label": "Patel Distributors",
+      "expected": true
+     },
+     {
+      "date": "2027-01-29",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-31",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   }
+  ],
+  "days": [
+   {
+    "date": "2027-01-04",
+    "low": 31450,
+    "likely": 32275,
+    "high": 32819
+   },
+   {
+    "date": "2027-01-05",
+    "low": 13326,
+    "likely": 14641,
+    "high": 15548
+   },
+   {
+    "date": "2027-01-06",
+    "low": 19164,
+    "likely": 21008,
+    "high": 22523
+   },
+   {
+    "date": "2027-01-07",
+    "low": 17556,
+    "likely": 20006,
+    "high": 22465
+   },
+   {
+    "date": "2027-01-08",
+    "low": 16415,
+    "likely": 19570,
+    "high": 22419
+   },
+   {
+    "date": "2027-01-09",
+    "low": 27575,
+    "likely": 31099,
+    "high": 34360
+   },
+   {
+    "date": "2027-01-10",
+    "low": 32304,
+    "likely": 36631,
+    "high": 40531
+   },
+   {
+    "date": "2027-01-11",
+    "low": 20814,
+    "likely": 25966,
+    "high": 30410
+   },
+   {
+    "date": "2027-01-12",
+    "low": -2309,
+    "likely": 3332,
+    "high": 8139
+   },
+   {
+    "date": "2027-01-13",
+    "low": 3528,
+    "likely": 9699,
+    "high": 15114
+   },
+   {
+    "date": "2027-01-14",
+    "low": -10350,
+    "likely": -3573,
+    "high": 2786
+   },
+   {
+    "date": "2027-01-15",
+    "low": -10810,
+    "likely": -3329,
+    "high": 3420
+   },
+   {
+    "date": "2027-01-16",
+    "low": 350,
+    "likely": 8200,
+    "high": 15361
+   },
+   {
+    "date": "2027-01-17",
+    "low": 9079,
+    "likely": 17732,
+    "high": 25532
+   },
+   {
+    "date": "2027-01-18",
+    "low": -4231,
+    "likely": 5248,
+    "high": 13591
+   },
+   {
+    "date": "2027-01-19",
+    "low": 2645,
+    "likely": 12614,
+    "high": 21320
+   },
+   {
+    "date": "2027-01-20",
+    "low": -46517,
+    "likely": -36019,
+    "high": -26705
+   },
+   {
+    "date": "2027-01-21",
+    "low": -40126,
+    "likely": -29021,
+    "high": -18764
+   },
+   {
+    "date": "2027-01-22",
+    "low": -41276,
+    "likely": -29467,
+    "high": -18819
+   },
+   {
+    "date": "2027-01-23",
+    "low": -30116,
+    "likely": -17938,
+    "high": -6878
+   },
+   {
+    "date": "2027-01-24",
+    "low": -21387,
+    "likely": -8406,
+    "high": 3293
+   },
+   {
+    "date": "2027-01-25",
+    "low": -33862,
+    "likely": -20056,
+    "high": -7814
+   },
+   {
+    "date": "2027-01-26",
+    "low": -26985,
+    "likely": -12690,
+    "high": -84
+   },
+   {
+    "date": "2027-01-27",
+    "low": -21148,
+    "likely": -6323,
+    "high": 6891
+   },
+   {
+    "date": "2027-01-28",
+    "low": -14756,
+    "likely": 675,
+    "high": 14832
+   },
+   {
+    "date": "2027-01-29",
+    "low": -15907,
+    "likely": 229,
+    "high": 14777
+   },
+   {
+    "date": "2027-01-30",
+    "low": -4746,
+    "likely": 11758,
+    "high": 26718
+   },
+   {
+    "date": "2027-01-31",
+    "low": 3983,
+    "likely": 21290,
+    "high": 36888
+   }
+  ],
+  "notes": [
+   "Festivals and seasons are not taken into account.",
+   "Expected Purchases on credit are estimated from your last 8 weeks of buying."
+  ]
+ },
+ "delay": {
+  "madeOn": "2027-01-04",
+  "openingCashPosition": 45000,
+  "safetyBuffer": 5000,
+  "weeks": [
+   {
+    "week": 1,
+    "start": "2027-01-04",
+    "end": "2027-01-10",
+    "closing": {
+     "low": 32304,
+     "likely": 36631,
+     "high": 40531
+    },
+    "lowest": {
+     "low": 13326,
+     "likely": 14641,
+     "high": 15548
+    },
+    "shortfall": null,
+    "shortBy": 0,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-05",
+      "amount": 25000,
+      "label": "Shop rent"
+     },
+     {
+      "date": "2027-01-04",
+      "amount": 20470,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-08",
+      "amount": 9720,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-07",
+      "amount": 8000,
+      "label": "Loan EMI"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 4000,
+      "label": "Electricity"
+     },
+     {
+      "date": "2027-01-10",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 2,
+    "start": "2027-01-11",
+    "end": "2027-01-17",
+    "closing": {
+     "low": 59349,
+     "likely": 68002,
+     "high": 75802
+    },
+    "lowest": {
+     "low": 20814,
+     "likely": 25966,
+     "high": 30410
+    },
+    "shortfall": null,
+    "shortBy": 0,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-11",
+      "amount": 18410,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-15",
+      "amount": 9040,
+      "label": "Mehta FMCG Agency"
+     },
+     {
+      "date": "2027-01-17",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 3,
+    "start": "2027-01-18",
+    "end": "2027-01-24",
+    "closing": {
+     "low": 63613,
+     "likely": 76594,
+     "high": 88293
+    },
+    "lowest": {
+     "low": 46039,
+     "likely": 55518,
+     "high": 63861
+    },
+    "shortfall": null,
+    "shortBy": 0,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-24",
+      "amount": 20270,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-18",
+      "amount": 20230,
+      "label": "Patel Distributors"
+     },
+     {
+      "date": "2027-01-22",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-24",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   },
+   {
+    "week": 4,
+    "start": "2027-01-25",
+    "end": "2027-01-31",
+    "closing": {
+     "low": 33983,
+     "likely": 51290,
+     "high": 66888
+    },
+    "lowest": {
+     "low": 25254,
+     "likely": 41758,
+     "high": 56718
+    },
+    "shortfall": null,
+    "shortBy": 0,
+    "carriedOver": false,
+    "outflows": [
+     {
+      "date": "2027-01-30",
+      "amount": 55000,
+      "label": "Shah Traders"
+     },
+     {
+      "date": "2027-01-25",
+      "amount": 19395,
+      "label": "Patel Distributors",
+      "expected": true
+     },
+     {
+      "date": "2027-01-29",
+      "amount": 9730,
+      "label": "Mehta FMCG Agency",
+      "expected": true
+     },
+     {
+      "date": "2027-01-31",
+      "amount": 3000,
+      "label": "Home expenses"
+     }
+    ]
+   }
+  ],
+  "days": [
+   {
+    "date": "2027-01-04",
+    "low": 31450,
+    "likely": 32275,
+    "high": 32819
+   },
+   {
+    "date": "2027-01-05",
+    "low": 13326,
+    "likely": 14641,
+    "high": 15548
+   },
+   {
+    "date": "2027-01-06",
+    "low": 19164,
+    "likely": 21008,
+    "high": 22523
+   },
+   {
+    "date": "2027-01-07",
+    "low": 17556,
+    "likely": 20006,
+    "high": 22465
+   },
+   {
+    "date": "2027-01-08",
+    "low": 16415,
+    "likely": 19570,
+    "high": 22419
+   },
+   {
+    "date": "2027-01-09",
+    "low": 27575,
+    "likely": 31099,
+    "high": 34360
+   },
+   {
+    "date": "2027-01-10",
+    "low": 32304,
+    "likely": 36631,
+    "high": 40531
+   },
+   {
+    "date": "2027-01-11",
+    "low": 20814,
+    "likely": 25966,
+    "high": 30410
+   },
+   {
+    "date": "2027-01-12",
+    "low": 27691,
+    "likely": 33332,
+    "high": 38139
+   },
+   {
+    "date": "2027-01-13",
+    "low": 33528,
+    "likely": 39699,
+    "high": 45114
+   },
+   {
+    "date": "2027-01-14",
+    "low": 39920,
+    "likely": 46697,
+    "high": 53056
+   },
+   {
+    "date": "2027-01-15",
+    "low": 39460,
+    "likely": 46941,
+    "high": 53690
+   },
+   {
+    "date": "2027-01-16",
+    "low": 50620,
+    "likely": 58470,
+    "high": 65631
+   },
+   {
+    "date": "2027-01-17",
+    "low": 59349,
+    "likely": 68002,
+    "high": 75802
+   },
+   {
+    "date": "2027-01-18",
+    "low": 46039,
+    "likely": 55518,
+    "high": 63861
+   },
+   {
+    "date": "2027-01-19",
+    "low": 52915,
+    "likely": 62884,
+    "high": 71590
+   },
+   {
+    "date": "2027-01-20",
+    "low": 58753,
+    "likely": 69251,
+    "high": 78565
+   },
+   {
+    "date": "2027-01-21",
+    "low": 65144,
+    "likely": 76249,
+    "high": 86506
+   },
+   {
+    "date": "2027-01-22",
+    "low": 63994,
+    "likely": 75803,
+    "high": 86451
+   },
+   {
+    "date": "2027-01-23",
+    "low": 75154,
+    "likely": 87332,
+    "high": 98392
+   },
+   {
+    "date": "2027-01-24",
+    "low": 63613,
+    "likely": 76594,
+    "high": 88293
+   },
+   {
+    "date": "2027-01-25",
+    "low": 51138,
+    "likely": 64944,
+    "high": 77186
+   },
+   {
+    "date": "2027-01-26",
+    "low": 58015,
+    "likely": 72310,
+    "high": 84916
+   },
+   {
+    "date": "2027-01-27",
+    "low": 63852,
+    "likely": 78677,
+    "high": 91891
+   },
+   {
+    "date": "2027-01-28",
+    "low": 70244,
+    "likely": 85675,
+    "high": 99832
+   },
+   {
+    "date": "2027-01-29",
+    "low": 69093,
+    "likely": 85229,
+    "high": 99777
+   },
+   {
+    "date": "2027-01-30",
+    "low": 25254,
+    "likely": 41758,
+    "high": 56718
+   },
+   {
+    "date": "2027-01-31",
+    "low": 33983,
+    "likely": 51290,
+    "high": 66888
+   }
+  ],
+  "notes": [
+   "Festivals and seasons are not taken into account.",
+   "Expected Purchases on credit are estimated from your last 8 weeks of buying."
+  ]
+ }
+}

@@ -17,6 +17,17 @@ export type Outflow = { date: string; amount: number; label: string; overdue?: b
 /** The Range of the Cash Position at the end of one forecast day; kept for Forecast vs Actual. */
 export type ForecastDay = Range & { date: string };
 
+/**
+ * Where a week's cash came from and went, for the Overview and the charts. Shown beside the Cash Position, never used to
+ * make it: closing is (the week's opening) + inflows.total - outflows.total, give or take ₹1-2 of rounding.
+ * Each Range holds the three cases the Forecast already uses (low = a slow week with suppliers paid promptly).
+ */
+export type WeekFlows = {
+  inflows: { takings: Range; repayments: Range; total: Range };
+  /** cashStock: the steady daily cash buying; known: Supplier Dues, Fixed Expenses and Scenario purchases that fall in the week. */
+  outflows: { cashStock: number; known: Range; total: Range };
+};
+
 export type ForecastWeek = {
   week: number;
   start: string;
@@ -32,6 +43,7 @@ export type ForecastWeek = {
   carriedOver: boolean;
   /** Known outflows due this week, biggest first. */
   outflows: Outflow[];
+  flows: WeekFlows;
 };
 
 export type Forecast = {
@@ -162,17 +174,28 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
     const end = addDays(start, 6);
     const lowest: Range = { low: Infinity, likely: Infinity, high: Infinity };
     const opening = roundRange(position);
+    const takingsIn: Range = { low: 0, likely: 0, high: 0 };
+    const repaymentsIn: Range = { low: 0, likely: 0, high: 0 };
+    const knownOut: Range = { low: 0, likely: 0, high: 0 };
     for (let d = 0; d < 7; d++) {
       const date = addDays(start, d);
       for (const k of ["low", "likely", "high"] as const) {
-        const out = cashStockPerDay + sum(outflowsByRange[k].filter((o) => o.date === date).map((o) => o.amount));
+        const known = sum(outflowsByRange[k].filter((o) => o.date === date).map((o) => o.amount));
+        const out = cashStockPerDay + known;
         position[k] += takingsRange[weekdayOf(date)][k] + repaymentsPerDay[k] - out;
         lowest[k] = Math.min(lowest[k], position[k]);
+        takingsIn[k] += takingsRange[weekdayOf(date)][k];
+        repaymentsIn[k] += repaymentsPerDay[k];
+        knownOut[k] += known;
       }
       days.push({ date, ...roundRange(position) });
     }
     const closing = roundRange(position);
     const lowestRounded = roundRange(lowest);
+    const flows: WeekFlows = {
+      inflows: { takings: roundRange(takingsIn), repayments: roundRange(repaymentsIn), total: roundRange(addRanges(takingsIn, repaymentsIn)) },
+      outflows: { cashStock: Math.round(cashStockPerDay * 7), known: roundRange(knownOut), total: roundRange({ low: knownOut.low + cashStockPerDay * 7, likely: knownOut.likely + cashStockPerDay * 7, high: knownOut.high + cashStockPerDay * 7 }) },
+    };
     const shortfall = lowestRounded.likely < safetyBuffer ? "likely" : lowestRounded.low < safetyBuffer ? "possible" : null;
     weeks.push({
       week: w + 1,
@@ -184,6 +207,7 @@ export function makeForecast(shop: Shop, input: ForecastInput): Forecast {
       shortBy: shortfall === "likely" ? safetyBuffer - lowestRounded.likely : shortfall === "possible" ? safetyBuffer - lowestRounded.low : 0,
       carriedOver: shortfall === "likely" ? opening.likely < safetyBuffer : shortfall === "possible" ? opening.low < safetyBuffer : false,
       outflows: outflows.filter((o) => o.date >= start && o.date <= end).sort((a, b) => b.amount - a.amount),
+      flows,
     });
   }
 
@@ -307,4 +331,5 @@ function longestZeroRun(days: [string, number][]): { from: string; length: numbe
 }
 
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+const addRanges = (a: Range, b: Range): Range => ({ low: a.low + b.low, likely: a.likely + b.likely, high: a.high + b.high });
 const roundRange = (r: Range): Range => ({ low: Math.round(r.low), likely: Math.round(r.likely), high: Math.round(r.high) });

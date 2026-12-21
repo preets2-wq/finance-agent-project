@@ -241,6 +241,8 @@ function describeShop(session: Session) {
     supplierPayments: shop.supplierPayments.length,
     customerRepayments: shop.customerRepayments.length,
     suppliersWithCreditDays: shop.creditDays.size,
+    /** Suppliers bought from on credit, so a Scenario can name one exactly as the records do. */
+    suppliers: [...new Set(shop.purchases.filter((p) => p.mode === "credit").map((p) => p.supplier))].sort(),
     fixedExpenses: shop.fixedExpenses.length,
     hasRealCashPositions: shop.cashPositions.size > 0,
     forecastsThisSession: session.history.length,

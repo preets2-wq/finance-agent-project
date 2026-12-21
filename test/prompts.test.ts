@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { Forecast, ForecastWeek } from "../src/forecast.ts";
 import { claudePrompts, numbersIn, templatePrompts } from "../src/prompts.ts";
 
+const ZERO = { low: 0, likely: 0, high: 0 };
 const week = (n: number, over: Partial<ForecastWeek> = {}): ForecastWeek => ({
   week: n,
   start: ["2027-01-04", "2027-01-11", "2027-01-18", "2027-01-25"][n - 1],
@@ -12,6 +13,7 @@ const week = (n: number, over: Partial<ForecastWeek> = {}): ForecastWeek => ({
   lowest: { low: 15000, likely: 25000, high: 35000 },
   shortfall: null,
   shortBy: 0,
+  flows: { inflows: { takings: ZERO, repayments: ZERO, total: ZERO }, outflows: { cashStock: 0, known: ZERO, total: ZERO } },
   carriedOver: false,
   outflows: [],
   ...over,

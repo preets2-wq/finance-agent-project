@@ -20,13 +20,20 @@ class BodyError extends Error {
 const WEB_DIR = join(import.meta.dirname, "..", "web");
 const PAGES: Record<string, { file: string; type: string }> = {
   "/": { file: "index.html", type: "text/html; charset=utf-8" },
+  "/overview": { file: "index.html", type: "text/html; charset=utf-8" },
   "/upload": { file: "index.html", type: "text/html; charset=utf-8" },
   "/forecast": { file: "index.html", type: "text/html; charset=utf-8" },
   "/alerts": { file: "index.html", type: "text/html; charset=utf-8" },
   "/scenarios": { file: "index.html", type: "text/html; charset=utf-8" },
   "/actual": { file: "index.html", type: "text/html; charset=utf-8" },
   "/app.js": { file: "app.js", type: "text/javascript; charset=utf-8" },
+  "/shell.js": { file: "shell.js", type: "text/javascript; charset=utf-8" },
+  "/summary.js": { file: "summary.js", type: "text/javascript; charset=utf-8" },
+  "/charts.js": { file: "charts.js", type: "text/javascript; charset=utf-8" },
+  "/records.js": { file: "records.js", type: "text/javascript; charset=utf-8" },
+  "/compare.js": { file: "compare.js", type: "text/javascript; charset=utf-8" },
   "/style.css": { file: "style.css", type: "text/css; charset=utf-8" },
+  "/favicon.svg": { file: "favicon.svg", type: "image/svg+xml" },
 };
 
 /** Public site (CASHSIGHT_PUBLIC=1): a password, and a separate in-memory shop for each logged-in visitor. */
@@ -35,7 +42,9 @@ export type PublicOptions = { password: string; store?: SessionStore; limiter?: 
 const loginPage = (error = "") => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CashSight: log in</title><link rel="stylesheet" href="/style.css"></head>
-<body><header><h1>CashSight</h1><p class="muted">Four-week cash forecast for small shops</p></header>
+<body class="login"><div class="login-wrap">
+<div class="login-brand"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>Cash<b>Sight</b></h1></div>
+<p class="muted">Four-week cash forecast for small shops</p>
 <main><section><h2>Log in</h2>
 <p>Enter the access code you were given. Each visit gets its own empty shop.</p>
 ${error ? `<div class="error" role="alert">${error}</div>` : ""}
@@ -46,7 +55,7 @@ ${error ? `<div class="error" role="alert">${error}</div>` : ""}
 <ul><li>Records you upload are kept in memory only, never saved to disk or a database.</li>
 <li>They are deleted after 30 minutes without use, when you log out, or when the site restarts.</li>
 <li>No bank or Aadhaar data is needed. Please upload made-up or test data unless you have the shop owner's permission.</li>
-<li>Forecast numbers are computed by code on this server; nothing is sent to an AI service unless you press &ldquo;Ask Claude&rdquo; or write to the helper.</li></ul></section></main></body></html>`;
+<li>Forecast numbers are computed by code on this server; nothing is sent to an AI service unless you press &ldquo;Ask Claude&rdquo; or write to the helper.</li></ul></section></main></div></body></html>`;
 
 /** This computer's own addresses on the local network (e.g. the Wi-Fi address a phone would use). */
 export const lanAddresses = (): string[] =>

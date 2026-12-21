@@ -195,3 +195,50 @@ test("payment timing is a Range: a prompt case, the usual case and a slow case",
   assert.equal(lateness(0.2), 7);
   assert.equal(lateness(0.8), 13);
 });
+
+// --- Inflows and outflows per week (added for the Overview; they must never change the Forecast itself) ---
+
+import { readFileSync } from "node:fs";
+import { loadShop } from "../src/records.ts";
+
+// The snapshot is JSON, which drops fields that are undefined, so compare after the same round trip.
+const withoutFlows = (f: ReturnType<typeof makeForecast>) => JSON.parse(JSON.stringify({ ...f, weeks: f.weeks.map(({ flows: _flows, ...rest }) => rest) }));
+
+test("adding the weekly flows changes none of the existing Forecast figures (compared with a snapshot taken before they existed)", () => {
+  const golden = JSON.parse(readFileSync(new URL("./golden/forecast-before-inflows.json", import.meta.url), "utf8"));
+  const sample = loadShop("shops/sample");
+  const base = { today: "2027-01-04", openingCashPosition: 45000, safetyBuffer: 5000 };
+  assert.deepEqual(withoutFlows(makeForecast(sample, base)), golden.plain);
+  assert.deepEqual(withoutFlows(makeForecast(sample, { ...base, openingCashPosition: 8000 })), golden.lowCash);
+  assert.deepEqual(withoutFlows(makeForecast(sample, { ...base, scenario: { kind: "buy", amount: 30000, date: "2027-01-12", mode: "cash" } })), golden.buy);
+  assert.deepEqual(withoutFlows(makeForecast(sample, { ...base, scenario: { kind: "delay", supplier: "Shah Traders", days: 10 } })), golden.delay);
+});
+
+test("each week's inflows and outflows explain its change in cash, in the low, likely and high cases", () => {
+  const sample = loadShop("shops/sample");
+  for (const opening of [45000, 8000]) {
+    const f = makeForecast(sample, { today: "2027-01-04", openingCashPosition: opening, safetyBuffer: 5000 });
+    f.weeks.forEach((w, i) => {
+      for (const k of ["low", "likely", "high"] as const) {
+        const before = i === 0 ? f.openingCashPosition : f.weeks[i - 1].closing[k];
+        const after = before + w.flows.inflows.total[k] - w.flows.outflows.total[k];
+        assert.ok(Math.abs(after - w.closing[k]) <= 3, `week ${w.week} ${k}: ${after} vs ${w.closing[k]}`);
+        assert.ok(Math.abs(w.flows.inflows.takings[k] + w.flows.inflows.repayments[k] - w.flows.inflows.total[k]) <= 1);
+      }
+    });
+  }
+});
+
+test("known outflows in the flows match the listed payments for the likely case", () => {
+  const f = makeForecast(loadShop("shops/sample"), { today: "2027-01-04", openingCashPosition: 45000, safetyBuffer: 5000 });
+  for (const w of f.weeks) assert.equal(w.flows.outflows.known.likely, w.outflows.reduce((total, o) => total + o.amount, 0));
+});
+
+test("a shop with steady cash sales and nothing else has inflows equal to takings and no known outflows", () => {
+  const f = run(shop());
+  for (const w of f.weeks) {
+    assert.deepEqual(w.flows.inflows.takings, { low: 7000, likely: 7000, high: 7000 });
+    assert.deepEqual(w.flows.inflows.repayments, { low: 0, likely: 0, high: 0 });
+    assert.equal(w.flows.outflows.total.likely, 0);
+  }
+});

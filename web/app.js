@@ -56,6 +56,7 @@ async function call(method, path, body) {
 
 let shop = { loaded: false };
 let lastForecast = null; // the most recent answer, shared by the pages
+let lastInputs = null; // the cash in hand and Safety Buffer the visitor last typed, kept so a new upload can refresh the Forecast
 
 // The top bar: shop name, demo badge, today's date and the Forecast window. Every value comes from the server's answers.
 const paintTopbar = () => {
@@ -223,7 +224,7 @@ function renderUpload() {
     const { ready, missing } = readiness([...slots.keys()], Boolean(workbook));
     const go = el("button", { type: "button", className: "primary", disabled: busy || !ready || unassigned.length > 0, onclick: send }, busy ? "Checking your records…" : "Upload and check");
     const clear = el("button", { type: "button", disabled: busy, onclick: async () => {
-      try { await call("POST", "/api/shop/clear"); lastForecast = null; lastUpload = null; slots.clear(); workbook = null; unassigned = []; problem = null; await refreshShop(); route(); }
+      try { await call("POST", "/api/shop/clear"); lastForecast = null; lastInputs = null; lastUpload = null; slots.clear(); workbook = null; unassigned = []; problem = null; await refreshShop(); route(); }
       catch (err) { problem = { title: "Could not discard the shop", detail: err.message, fix: "Try again." }; paint(); }
     } }, "Discard the shop");
     actionBox.replaceChildren(go, shop.loaded ? clear : "",
@@ -244,6 +245,14 @@ function renderUpload() {
       if (workbook) workbook.status = "ok";
       lastForecast = null; lastUpload = r;
       await refreshShop();
+      // New records: work the Forecast out again at once, from the figures typed before. Never guess cash in hand.
+      if (lastInputs) {
+        try {
+          lastForecast = (await call("POST", "/api/forecast", { cash: lastInputs.cash, buffer: lastInputs.buffer })).forecast;
+          r.refreshed = { ...lastInputs, madeOn: lastForecast.madeOn };
+          paintTopbar();
+        } catch { lastForecast = null; }
+      }
       busy = false; paint(); showResult();
       resultBox.scrollIntoView?.({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
     } catch (err) {
@@ -270,7 +279,8 @@ function renderUpload() {
         tile("Customer repayments", r.customerRepayments), tile("Suppliers with credit days", r.suppliersWithCreditDays), tile("Fixed expenses", r.fixedExpenses)),
       (r.defaults ?? []).length ? el("div", {}, el("h3", {}, "What we assumed"), el("ul", {}, ...r.defaults.map((d) => el("li", {}, d)))) : "",
       r.ignoredSheets?.length ? el("p", { className: "notice" }, `Sheets not used (the name did not match a record type): ${r.ignoredSheets.join(", ")}.`) : "",
-      el("p", {}, el("a", { className: "cta", href: "/overview" }, "Make my forecast"))));
+      r.refreshed ? el("p", { className: "notice" }, `Your Forecast was worked out again from these records, using the ${rupees(r.refreshed.cash)} cash in hand and ${rupees(r.refreshed.buffer)} Safety Buffer you entered before, starting ${shortDate(r.refreshed.madeOn)}. If your cash in hand is different today, change it on the Forecast page.`) : "",
+      el("p", {}, el("a", { className: "cta", href: "/overview" }, r.refreshed ? "See the updated forecast" : "Make my forecast"))));
   }
 
   // The shop that is loaded now, with a Demo data flag for the sample.
@@ -287,7 +297,7 @@ function renderUpload() {
     sampleBtn.disabled = true; sampleBtn.textContent = "Loading…";
     try {
       const r = await call("POST", "/api/shop/sample");
-      lastForecast = null; lastUpload = null; slots.clear(); workbook = null; unassigned = []; problem = null;
+      lastForecast = null; lastInputs = null; lastUpload = null; slots.clear(); workbook = null; unassigned = []; problem = null;
       await refreshShop(); route();
     } catch (err) { problem = { title: "Could not load the sample shop", detail: err.message, fix: "Try again." }; paint(); sampleBtn.disabled = false; sampleBtn.textContent = "Load the sample shop"; }
   } }, "Load the sample shop");
@@ -335,6 +345,7 @@ function forecastForm({ onResult, onWorking, onError, compact = false }) {
     try {
       const data = await call("POST", "/api/forecast", { cash: Number(cash.value), buffer: Number(buffer.value) });
       lastForecast = data.forecast;
+      lastInputs = { cash: Number(cash.value), buffer: Number(buffer.value) };
       paintTopbar();
       go.textContent = "Update the Forecast";
       onResult(data.forecast);

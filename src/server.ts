@@ -44,7 +44,7 @@ const loginPage = (error = "") => `<!doctype html>
 <title>CashSight: log in</title><link rel="stylesheet" href="/style.css"></head>
 <body class="login"><div class="login-wrap">
 <div class="login-brand"><span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i></span><h1>Cash<b>Sight</b></h1></div>
-<p class="muted">Four-week cash forecast for small shops</p>
+<p class="muted">Four-week cash forecast for small shops &middot; <a href="https://finance-agent-project.vercel.app/" rel="noopener">About CashSight</a></p>
 <main><section><h2>Log in</h2>
 <p>Enter the access code you were given. Each visit gets its own empty shop.</p>
 ${error ? `<div class="error" role="alert">${error}</div>` : ""}

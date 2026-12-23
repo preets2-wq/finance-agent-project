@@ -1,10 +1,10 @@
 // Shared script for the CashSight site pages: gentle 3D tilt, reveal on scroll, flip cards on touch, and the dashboard link.
-// DASHBOARD_URL: the address of the live dashboard (leave it empty and the buttons say "coming soon").
-const DASHBOARD_URL = "https://cashsight-gmvh.onrender.com/";
+// DASHBOARD_URL: the address of the live dashboard (leave it empty and the buttons say "coming soon"). A path on this site opens in the same tab..
+const DASHBOARD_URL = "/overview";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 document.querySelectorAll("[data-app]").forEach((a) => {
-  if (DASHBOARD_URL) { a.href = DASHBOARD_URL; a.target = "_blank"; a.rel = "noopener"; }
+  if (DASHBOARD_URL) { a.href = DASHBOARD_URL; if (!DASHBOARD_URL.startsWith("/")) { a.target = "_blank"; a.rel = "noopener"; } }
   else { a.removeAttribute("href"); a.setAttribute("aria-disabled", "true"); a.textContent = "Live dashboard: coming soon"; }
 });
 if (!calm) {

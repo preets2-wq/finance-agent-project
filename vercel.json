@@ -3,5 +3,8 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "landing"
+  "outputDirectory": "landing",
+  "rewrites": [
+    { "source": "/(overview|forecast|upload|alerts|scenarios|actual)", "destination": "/dashboard.html" }
+  ]
 }
